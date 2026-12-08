@@ -25,13 +25,21 @@ function gameInfo() {
 function addPlayers() {
     // get the input element and its value
     const newPlayer = document.getElementById("newPlayer");
-    const newName = newPlayer.value;
-    
+    const newName = newPlayer.value.trim();
+
     // check if the input is not empty
-    if (newName.trim() !== "") {
+    if (newName !== "") {
         // Make sure the name saves with uppercase
         const formattedName = newName.charAt(0).toUpperCase() + newName.slice(1);
-        
+
+        // Do not allow duplicate names (case-insensitive)
+        const isDuplicate = playerNames.some(name => name.toLowerCase() === formattedName.toLowerCase());
+        if (isDuplicate) {
+            showError("This name is already added. Please use a different name.");
+            return;
+        }
+        clearError();
+
         // Adds the name with uppercase to the playerNames array
         playerNames.push(formattedName.toString());
 

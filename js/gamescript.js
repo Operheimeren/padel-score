@@ -18,6 +18,13 @@ window.addEventListener('load', function() {
     sessionStorage.setItem('gamesPlayed', 0);
     var gamesPlayed = sessionStorage.getItem('gamesPlayed');
 
+    // Limit the score inputs to 0 .. selected number of points
+    ["scoreInput1", "scoreInput2", "scoreInput3", "scoreInput4"].forEach(id => {
+        const input = document.getElementById(id);
+        input.min = 0;
+        input.max = gameSummary[1];
+    });
+
     createObject(players);
 
     if (gameSummary[0] == 'americano' && gameSummary[2] === 'single') {
@@ -49,6 +56,14 @@ function createObject(players) {
     });
     //console.log(gameObject);
 
+}
+
+function setSittingOut(names) {
+    // Show the players sitting out, inserting names as text (not HTML)
+    const sittingOut = document.getElementById("sittingOut");
+    const label = document.createElement("strong");
+    label.textContent = "Sitting out:";
+    sittingOut.replaceChildren(label, document.createTextNode(" " + names.join(', ')));
 }
 
 function shuffleNames(players) {
@@ -140,7 +155,7 @@ function americanoSingle() {
     
                 if (nonPlayingPlayerlist.length > 0) {
                     //sittingOut.textContent = "Sitting out: " + nonPlayingPlayerlist[gamesPlayed].join(', ');
-                    sittingOut.innerHTML = "<strong>Sitting out:</strong> " + nonPlayingPlayerlist[gamesPlayed].join(', ');
+                    setSittingOut(nonPlayingPlayerlist[gamesPlayed]);
                 }
             }
 
@@ -167,7 +182,7 @@ function americanoSingle() {
                 
                 if (players.length > 4) {
                     //sittingOut.textContent = "Sitting out: " + nonPlayingPlayerlist[gamesPlayed].join(', ');
-                    sittingOut.innerHTML = "<strong>Sitting out:</strong> " + nonPlayingPlayerlist[gamesPlayed].join(', ');
+                    setSittingOut(nonPlayingPlayerlist[gamesPlayed]);
                 }
             }
 
@@ -249,7 +264,7 @@ function americanoDouble() {
     
             if (nonPlayingPlayerlist.length > 0 && nonPlayingPlayerlist[0] != 0) {
                 //sittingOut.textContent = "Sitting out: " + nonPlayingPlayerlist[gamesPlayed].join(', ');
-                sittingOut.innerHTML = "<strong>Sitting out:</strong> " + nonPlayingPlayerlist[gamesPlayed].join(', ');
+                setSittingOut(nonPlayingPlayerlist[gamesPlayed]);
             }
 
         } else if (gameSummary[3] === '2') {
@@ -267,7 +282,7 @@ function americanoDouble() {
     
             if (players.length > 8) {
                 //sittingOut.textContent = "Sitting out: " + nonPlayingPlayerlist[gamesPlayed].join(', ');
-                sittingOut.innerHTML = "<strong>Sitting out:</strong> " + nonPlayingPlayerlist[gamesPlayed].join(', ');
+                setSittingOut(nonPlayingPlayerlist[gamesPlayed]);
             }
 
         } else {
@@ -349,7 +364,7 @@ function singleOneCourtGenerator(players) {
     
     if (nonPlayingPlayerlist.length > 0) {
         //sittingOut.textContent = 'Sitting out: ' + nonPlayingPlayerlist[0].join(', ');
-        sittingOut.innerHTML = "<strong>Sitting out:</strong> " + nonPlayingPlayerlist[0].join(', ');
+        setSittingOut(nonPlayingPlayerlist[0]);
     }
     
 }
@@ -704,7 +719,7 @@ function singel2CourtsDouble1Court(players) {
 
         if (players.length > 4) {
             //sittingOut.textContent = "Sitting out: " + nonPlayingPlayerlist[0].join(', ');
-            sittingOut.innerHTML = "<strong>Sitting out:</strong> " + nonPlayingPlayerlist[0].join(', ');
+            setSittingOut(nonPlayingPlayerlist[0]);
         }
  
     } else if (gameSummary[2] === 'double' && gameSummary[3] === '1'){
@@ -717,7 +732,7 @@ function singel2CourtsDouble1Court(players) {
 
         if (nonPlayingPlayerlist.length > 0 && nonPlayingPlayerlist[0] != 0) {
             //sittingOut.textContent = "Sitting out: " + nonPlayingPlayerlist[0].join(', ');
-            sittingOut.innerHTML = "<strong>Sitting out:</strong> " + nonPlayingPlayerlist[0].join(', ');
+            setSittingOut(nonPlayingPlayerlist[0]);
         }
 
     } else if (gameSummary[2] === 'double' && gameSummary[3] === '2') {
@@ -1195,7 +1210,7 @@ function doubleTwoCourtGenerator(players) {
 
     if (players.length > 8) {
         //sittingOut.textContent = "Sitting out: " + nonPlayingPlayerlist[0].join(', ');
-        sittingOut.innerHTML = "<strong>Sitting out:</strong> " + nonPlayingPlayerlist[0].join(', ');
+        setSittingOut(nonPlayingPlayerlist[0]);
     }
 
 }
@@ -1218,16 +1233,16 @@ function updateScoreCourt1() {
     const gamePoints = gameSummary[1];  // Assume gameSummary[1] is set elsewhere
     const gameScoreCourt1 = [];
 
-    if (value1 > gamePoints || value2 > gamePoints) {
+    if (value1 > gamePoints || value2 > gamePoints || value1 < 0 || value2 < 0) {
         const error = 'Max score is ' + gamePoints + '. Please enter a valid score.';
         showError(error); // Display error message
         nextMatchButton.disabled = true; // disable nextMatchButton
     } else {
         clearError();
 
-        if (document.activeElement === scoreInput1 && value1 > 0) {
+        if (document.activeElement === scoreInput1 && scoreInput1.value !== "") {
             scoreInput2.value = gamePoints - value1;
-        } else if (document.activeElement === scoreInput2 && value2 > 0) {
+        } else if (document.activeElement === scoreInput2 && scoreInput2.value !== "") {
             scoreInput1.value = gamePoints - value2;
         }
 
@@ -1275,16 +1290,16 @@ function updateScoreCourt2() {
     const gamePoints = gameSummary[1];  // Assume gameSummary[1] is set elsewhere
     const gameScoreCourt2 = [];
 
-    if (value3 > gamePoints || value4 > gamePoints) {
+    if (value3 > gamePoints || value4 > gamePoints || value3 < 0 || value4 < 0) {
         const error = 'Max score is ' + gamePoints + '. Please enter a valid score.';
         showError(error); // Display error message
         nextMatchButton.disabled = true; // disable nextMatchButton
     } else {
         clearError();
 
-        if (document.activeElement === scoreInput3 && value3 > 0) {
+        if (document.activeElement === scoreInput3 && scoreInput3.value !== "") {
             scoreInput4.value = gamePoints - value3;
-        } else if (document.activeElement === scoreInput4 && value4 > 0) {
+        } else if (document.activeElement === scoreInput4 && scoreInput4.value !== "") {
             scoreInput3.value = gamePoints - value4;
         }
 
@@ -1774,23 +1789,20 @@ function nextMatch() {
     var value4 = parseInt(scoreInput4.value) || 0;
     let gamesPlayed = sessionStorage.getItem('gamesPlayed');
 
-    if (gameSummary[3] === '1' && value1 === 0 && value2 === 0) {
-        // One court
+    // A court score is valid when both fields are filled and add up to the selected points
+    const gamePoints = parseInt(gameSummary[1]);
+    const isValidCourtScore = (inputA, inputB) =>
+        inputA.value !== "" && inputB.value !== "" &&
+        parseInt(inputA.value) + parseInt(inputB.value) === gamePoints;
 
-        const error = "Please enter the final score.";
+    const court1Valid = isValidCourtScore(scoreInput1, scoreInput2);
+    const court2Valid = gameSummary[3] !== '2' || isValidCourtScore(scoreInput3, scoreInput4);
+
+    if (!court1Valid || !court2Valid) {
+        const error = "Please enter the final score. The scores must add up to " + gamePoints + ".";
         showError(error); // Display error message
 
-    } else if (gameSummary[3] === '2' && value1 === 0 && value2 === 0) {
-        // Two court
-        const error = "Please enter the final score.";
-        showError(error); // Display error message
-
-    } else if (gameSummary[3] === '2' && value3 === 0 && value4 === 0) {
-        // Two court
-        const error = "Please enter the final score.";
-        showError(error); // Display error message
-    
-    } else { 
+    } else {
         clearError(); // Erease error message
 
         // Update the leaderboard 
