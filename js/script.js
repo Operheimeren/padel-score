@@ -177,6 +177,10 @@ function showResumeChoice() {
     const resume = document.getElementById("resumeContainer");
     const setupForm = document.getElementById("setupContainer");
     if (state) {
+        const matchNo = (state.current || 0) + 1;
+        document.getElementById("resumeInfo").textContent =
+            "You have a tournament in progress (match " + matchNo + ", " +
+            state.players.length + " players). Your results are saved.";
         resume.style.display = "block";
         setupForm.style.display = "none";
     } else {

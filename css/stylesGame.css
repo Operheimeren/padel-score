@@ -208,7 +208,7 @@ main {
     padding: 20px 0px 0px 0px;
 }
 
-#infoButton {
+#infoButton, #backButton {
     font-size: 14px;          /* Increases font size */
     margin-top: 1px; /* Optional: Add margin to separate fieldsets */
     padding: 6px 12px;        /* Adds padding for a larger button */
@@ -219,7 +219,7 @@ main {
     cursor: pointer;           /* Shows pointer on hover */
 }
 
-#infoButton:hover {
+#infoButton:hover, #backButton:hover {
     background-color: rgb(200, 196, 196); /* Darker turquoise for hover effect */
 }
 

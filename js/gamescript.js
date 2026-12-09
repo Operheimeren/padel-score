@@ -34,6 +34,7 @@ window.addEventListener('load', function() {
 
     renderMatch(state.current);
     refreshLeaderboard();
+    setupBackNavigation();
   });
 
 // ---- Stored tournament state ----
@@ -87,8 +88,20 @@ function captureMatch() {
         courts: courts,
         sittingOut: state.players.filter(p => !onCourt.includes(p)),
         scores: courts.map(() => [null, null]),
+        round: currentRoundInfo(),
         done: false
     };
+}
+
+function currentRoundInfo() {
+    // Position of the match just drawn within the generator's round, e.g. { game: 3, total: 10 }
+    if (gameSummary[2] === 'single' && gameSummary[3] === '1' && players.length === 2) return null;
+    const matchesArray = JSON.parse(genGet('matchesArray'));
+    if (!matchesArray) return null;
+    const perRound = (gameSummary[2] === 'single' && gameSummary[3] === '1')
+        ? matchesArray.length
+        : matchesArray.length / 2;
+    return { game: parseInt(genGet('gamesPlayed')) + 1, total: perRound };
 }
 
 function renderMatch(index) {
@@ -132,8 +145,94 @@ function readCourtScores() {
 }
 
 function saveCurrentScores() {
-    state.matches[state.current].scores = readCourtScores();
+    const match = state.matches[state.current];
+    const scores = readCourtScores();
+    if (!match.done) {
+        // Unfinished match: keep whatever is typed, also incomplete scores
+        match.scores = scores;
+        saveState(state);
+    } else if (scoresAreValid(scores)) {
+        // Finished match being corrected: only store complete, valid scores
+        match.scores = scores;
+        saveState(state);
+        refreshLeaderboard();
+    }
+}
+
+function scoresAreValid(scores) {
+    // Every court has both scores, and they add up to the selected points
+    const points = parseInt(state.setup.points);
+    return scores.every(([a, b]) => a !== null && b !== null && a + b === points);
+}
+
+function previousMatch() {
+    // Go one match back; from the first match, go to the start page
+    if (state.current === 0) {
+        window.location.href = "index.html";
+        return;
+    }
+    state.current--;
     saveState(state);
+
+    document.getElementById("leaderboardFieldset").style.display = "none";
+    document.getElementById("infoFieldset").style.display = "none";
+
+    renderMatch(state.current);
+    refreshLeaderboard();
+}
+
+// Extra history entries kept so back/forward swipes move between matches
+const HISTORY_ENTRIES = 5;
+
+function setupBackNavigation() {
+    // Catch the phone's back/forward swipe: it moves one match instead of leaving.
+    // Browsers skip history entries added without a user interaction, so entries
+    // are added on a tap/key press. Each entry has a depth: 0 is the page itself.
+    const depthOf = st => (st && st.padelTrap) ? st.depth : 0;
+    let depth = depthOf(history.state);
+
+    const armTrap = () => {
+        // Refill only when few back steps are left, to keep forward entries otherwise
+        if (depth > 1) return;
+        while (depth < HISTORY_ENTRIES) {
+            depth++;
+            history.pushState({ padelTrap: true, depth: depth }, "");
+        }
+    };
+    ['click', 'touchend', 'keydown'].forEach(type => {
+        document.addEventListener(type, armTrap, true);
+    });
+
+    window.addEventListener('popstate', event => {
+        const newDepth = depthOf(event.state);
+        const steps = newDepth - depth;
+        depth = newDepth;
+
+        if (steps > 0) {
+            for (let i = 0; i < steps; i++) forwardMatch();
+            return;
+        }
+        for (let i = 0; i < -steps; i++) {
+            if (state.current === 0) {
+                window.location.href = "index.html";
+                return;
+            }
+            previousMatch();
+        }
+    });
+}
+
+function forwardMatch() {
+    // Go one stored match forward; never creates a new match
+    if (state.current >= state.matches.length - 1) return;
+    state.current++;
+    saveState(state);
+
+    document.getElementById("leaderboardFieldset").style.display = "none";
+    document.getElementById("infoFieldset").style.display = "none";
+
+    renderMatch(state.current);
+    refreshLeaderboard();
 }
 
 function updateNextButton() {
@@ -1515,27 +1614,18 @@ function clearError() {
 function infoFieldset() {
     let infoElement = document.getElementById("info");
     let infoFieldset = document.getElementById("infoFieldset");
-    let gamesPlayed = parseInt(genGet('gamesPlayed'));
-    const matchesArray = JSON.parse(genGet('matchesArray'));
-    const text = "Type:"
-    var noRounds = 0;
+    // Round position of the match being viewed (not stored for older tournaments)
+    const round = state.matches[state.current].round;
+    var noRounds = round ? "<strong>No. of rounds: </strong>" + round.game + '/' + round.total : "";
     var courtType = 0;
-    var games = gamesPlayed + 1;
 
     if (gameSummary[0] === 'americano' && gameSummary[2] === 'single' && gameSummary[3] === '1') {
         // Americano, single, 1 court  
         courtType = "Single"; 
-        if (players.length === 2) {
-            noRounds = "";
-        } else {
-            noRounds = "<strong>No. of rounds: </strong>"+ games + '/' + matchesArray.length;
-        }
     } else if (gameSummary[0] === 'americano' && gameSummary[2] === 'single' && gameSummary[3] === '2') {
-        noRounds = "<strong>No. of rounds: </strong>" + games + '/' + matchesArray.length / 2;
         courtType = "Single";
 
     } else if (gameSummary[0] === 'americano' && gameSummary[2] === 'double') {
-        noRounds = "<strong>No. of rounds: </strong>" + games + '/' + matchesArray.length / 2;
         courtType = "Double";
     }
 
