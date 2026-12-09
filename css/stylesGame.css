@@ -340,3 +340,114 @@ main {
     from {transform: scale(0)}
     to {transform: scale(1)}
 }
+/* Simple/Extended leaderboard switch */
+.leaderboard-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px;
+}
+
+.leaderboard-toggle .toggle-active {
+    font-weight: bold;
+}
+
+/* Extended leaderboard: same placement and look as the simple one, but wider */
+.leaderboard-extended {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 95vw;
+    box-sizing: border-box;
+    padding: 10px;
+    border: thin solid lightgrey;
+    border-radius: 3px;
+    box-shadow: 2px 3px 3px #888888;
+    background-color: whitesmoke;
+    color: black;
+    z-index: 4;
+}
+
+/* Only the table scrolls sideways, the name column stays in place */
+.extended-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.extended-table {
+    border-collapse: separate; /* keeps borders on the sticky column */
+    border-spacing: 0;
+    font-size: 0.95em;
+}
+
+.extended-table th, .extended-table td {
+    border-right: 1px solid #ccc;
+    border-bottom: 1px solid #ccc;
+    padding: 6px 8px;
+    min-width: 2.2em;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.extended-table th {
+    background-color: rgb(162, 158, 158);
+    color: white;
+    font-weight: bold;
+}
+
+.extended-table td {
+    background-color: whitesmoke;
+}
+
+/* Name column fixed to the left while scrolling */
+.extended-table .player-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    text-align: left;
+    font-weight: bold;
+    border-left: 1px solid #ccc;
+    border-right: 2px solid #999;
+}
+
+.extended-table th.player-col {
+    z-index: 2;
+}
+
+/* Win and loss per match */
+.extended-table td.win {
+    background-color: #c8e6c9;
+    color: #1b5e20;
+}
+
+.extended-table td.loss {
+    background-color: #ffcdd2;
+    color: #b71c1c;
+}
+
+/* Totals at the end */
+.extended-table td.total-col {
+    font-weight: bold;
+    background-color: #e8e8e8;
+}
+
+.extended-table .sortable {
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.extended-table th.sort-active {
+    background-color: rgb(90, 90, 90);
+}
+
+/* Phone turned sideways: use the full width and slightly larger text */
+@media (orientation: landscape) and (max-height: 500px) {
+    .leaderboard-extended {
+        max-width: 98vw;
+    }
+
+    .extended-table {
+        font-size: 1em;
+    }
+}

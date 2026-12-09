@@ -23,6 +23,9 @@ e. UI improvements, mobile first
 f. Deploy (free, European if possible; currently Domeneshop)
 g. Analytics with Lodd (lodd.dev, cookieless)
 
+## Later
+- Tap a match in the extended leaderboard to jump to it and correct the result.
+
 ## Working rules
 - Code, comments and commit messages in English.
 - Reply in Norwegian, always in one plain-text code block, no tables. Keep replies short.
