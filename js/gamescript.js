@@ -1,22 +1,20 @@
 // GAME PAGE
-// Retrieve data form session storage:
-const retrievedNames = sessionStorage.getItem('namesData');
-const retrievedSummary = sessionStorage.getItem('gameSummary');
-// Parse the JSON string back to an array
-const players = JSON.parse(retrievedNames);
-const gameSummary = JSON.parse(retrievedSummary);
+// Retrieve the tournament state from localStorage
+const state = loadState();
+if (!state) {
+    // No tournament stored: go back to the setup page
+    window.location.replace("index.html");
+    throw new Error("No tournament state found");
+}
+const players = state.players.slice();
+const gameSummary = setupToGameSummary(state.setup);
 // GamesPlayed variable
 let gamesPlayed = 0;
 let hasError = false; // Global error state variable
 
 
 window.addEventListener('load', function() {
-    // function which runs at page start to generate matches
-    const playerOne = document.getElementById("player1");
-    const playerTwo = document.getElementById("player3");
-
-    sessionStorage.setItem('gamesPlayed', 0);
-    var gamesPlayed = sessionStorage.getItem('gamesPlayed');
+    // Runs at page start: create the first match, or continue a stored tournament
 
     // Limit the score inputs to 0 .. selected number of points
     ["scoreInput1", "scoreInput2", "scoreInput3", "scoreInput4"].forEach(id => {
@@ -25,37 +23,160 @@ window.addEventListener('load', function() {
         input.max = gameSummary[1];
     });
 
-    createObject(players);
+    if (state.matches.length === 0) {
+        // New tournament: let the generator draw the first match, then store it
+        genSet('gamesPlayed', 0);
+        generateNextMatch();
+        state.matches.push(captureMatch());
+        state.current = 0;
+        saveState(state);
+    }
 
-    if (gameSummary[0] == 'americano' && gameSummary[2] === 'single') {
-        // Americano single
-
-        americanoSingle();
-
-    } else if (gameSummary[0] == 'americano' && gameSummary[2] === 'double'){
-        // Americano double 
-
-        americanoDouble();
-    };
+    renderMatch(state.current);
+    refreshLeaderboard();
   });
 
-const gameObject = {}
+// ---- Stored tournament state ----
 
-function createObject(players) {
-    // function to create object which will store the score
+function genGet(key) {
+    // Generator internals (matchesArray, nonPlayingPlayerlist, gamesPlayed, players)
+    return key in state.gen ? state.gen[key] : null;
+}
 
-    players.forEach(name => {
-        gameObject[name] = {
-            score: 0,
-            games: 0,
-            average: 0,
-            win: 0, 
-            lost: 0,
-            draw: 0,
-        };
+function genSet(key, value) {
+    state.gen[key] = String(value);
+    saveState(state);
+}
+
+function generateNextMatch() {
+    // Let the existing generator logic draw the next match into the page
+    if (gameSummary[0] === 'americano' && gameSummary[2] === 'single') {
+        americanoSingle();
+    } else if (gameSummary[0] === 'americano' && gameSummary[2] === 'double') {
+        americanoDouble();
+    }
+}
+
+const COURT_PLAYER_IDS = [
+    { a: ["player1", "player2"], b: ["player3", "player4"] },
+    { a: ["player5", "player6"], b: ["player7", "player8"] }
+];
+const COURT_SCORE_IDS = [
+    ["scoreInput1", "scoreInput2"],
+    ["scoreInput3", "scoreInput4"]
+];
+
+function courtCount() {
+    return parseInt(state.setup.courts);
+}
+
+function captureMatch() {
+    // Read the match the generator just drew into the page
+    const teamSize = state.setup.type === 'double' ? 2 : 1;
+    const text = id => document.getElementById(id).textContent;
+    const courts = [];
+    for (let c = 0; c < courtCount(); c++) {
+        const ids = COURT_PLAYER_IDS[c];
+        courts.push({
+            a: ids.a.slice(0, teamSize).map(text),
+            b: ids.b.slice(0, teamSize).map(text)
+        });
+    }
+    const onCourt = courts.flatMap(court => court.a.concat(court.b));
+    return {
+        courts: courts,
+        sittingOut: state.players.filter(p => !onCourt.includes(p)),
+        scores: courts.map(() => [null, null]),
+        done: false
+    };
+}
+
+function renderMatch(index) {
+    // Show a stored match with its stored scores
+    const match = state.matches[index];
+    const twoCourts = match.courts.length === 2;
+
+    match.courts.forEach((court, c) => {
+        const ids = COURT_PLAYER_IDS[c];
+        ids.a.forEach((id, i) => { document.getElementById(id).textContent = court.a[i] || ""; });
+        ids.b.forEach((id, i) => { document.getElementById(id).textContent = court.b[i] || ""; });
+        COURT_SCORE_IDS[c].forEach((id, i) => {
+            const value = match.scores[c][i];
+            document.getElementById(id).value = value === null ? "" : value;
+        });
     });
-    //console.log(gameObject);
 
+    document.getElementById("court2").style.display = twoCourts ? "block" : "none";
+    document.getElementById("game2").style.display = twoCourts ? "flex" : "none";
+
+    if (match.sittingOut.length > 0) {
+        setSittingOut(match.sittingOut);
+    } else {
+        document.getElementById("sittingOut").replaceChildren();
+    }
+
+    clearError();
+    updateNextButton();
+}
+
+function readCourtScores() {
+    // Scores from the inputs, null when a field is empty
+    const scores = [];
+    for (let c = 0; c < courtCount(); c++) {
+        scores.push(COURT_SCORE_IDS[c].map(id => {
+            const value = document.getElementById(id).value;
+            return value === "" ? null : parseInt(value);
+        }));
+    }
+    return scores;
+}
+
+function saveCurrentScores() {
+    state.matches[state.current].scores = readCourtScores();
+    saveState(state);
+}
+
+function updateNextButton() {
+    // Next is enabled when every court has both scores filled in
+    const filled = readCourtScores().every(pair => pair[0] !== null && pair[1] !== null);
+    document.getElementById("nextMatchButton").disabled = !filled;
+}
+
+function computeStandings() {
+    // Leaderboard from the stored results of all finished matches
+    const standings = {};
+    state.players.forEach(name => {
+        standings[name] = { score: 0, games: 0, average: 0, win: 0, lost: 0, draw: 0 };
+    });
+
+    state.matches.filter(match => match.done).forEach(match => {
+        match.courts.forEach((court, c) => {
+            const [scoreA, scoreB] = match.scores[c];
+            court.a.forEach(name => {
+                standings[name].score += scoreA;
+                standings[name].games += 1;
+                if (scoreA > scoreB) standings[name].win += 1; else standings[name].lost += 1;
+            });
+            court.b.forEach(name => {
+                standings[name].score += scoreB;
+                standings[name].games += 1;
+                if (scoreB > scoreA) standings[name].win += 1; else standings[name].lost += 1;
+            });
+        });
+    });
+
+    Object.values(standings).forEach(data => {
+        if (data.games > 0) {
+            const avg = data.score / data.games;
+            data.average = avg % 1 === 0 ? avg : avg.toFixed(1);
+        }
+    });
+    return standings;
+}
+
+function refreshLeaderboard() {
+    showLeaderboard(computeStandings());
+    document.getElementById("leaderboardButton").disabled = !state.matches.some(match => match.done);
 }
 
 function setSittingOut(names) {
@@ -76,7 +197,7 @@ function shuffleNames(players) {
         [players[i], players[j]] = [players[j], players[i]];
     }
 
-    sessionStorage.setItem('players', JSON.stringify(players));
+    genSet('players', JSON.stringify(players));
 }
 
 function americanoSingle() {
@@ -89,9 +210,9 @@ function americanoSingle() {
     const sittingOut = document.getElementById("sittingOut");
     const game2Fieldset = document.getElementById('game2');
 
-    let gamesPlayed = parseInt(sessionStorage.getItem('gamesPlayed'));
-    const matchesArray = JSON.parse(sessionStorage.getItem('matchesArray'));
-    const nonPlayingPlayerlist = JSON.parse(sessionStorage.getItem('nonPlayingPlayerlist'));
+    let gamesPlayed = parseInt(genGet('gamesPlayed'));
+    const matchesArray = JSON.parse(genGet('matchesArray'));
+    const nonPlayingPlayerlist = JSON.parse(genGet('nonPlayingPlayerlist'));
     
     if (players.length == 2){
         //console.log("Single with two players - americanoSingle")
@@ -121,7 +242,7 @@ function americanoSingle() {
         // Gamesplayed sets to 0 as it starts a new round 
         // DENNE SKAL SLETTES!!
         gamesPlayed = 0;
-        parseInt(sessionStorage.setItem('gamesPlayed', gamesPlayed)); 
+        parseInt(genSet('gamesPlayed', gamesPlayed)); 
 
         // New round of games
         if (gameSummary[3] === '1') {
@@ -146,7 +267,7 @@ function americanoSingle() {
 
             if (gamesPlayed == matchesArray.length) {
                 gamesPlayed = 0;
-                parseInt(sessionStorage.setItem('gamesPlayed', gamesPlayed)); 
+                parseInt(genSet('gamesPlayed', gamesPlayed)); 
                 singleOneCourtGenerator(players);
 
             } else {
@@ -166,7 +287,7 @@ function americanoSingle() {
 
             if (gamesPlayed == matchesArray.length / 2) {
                 gamesPlayed = 0;
-                parseInt(sessionStorage.setItem('gamesPlayed', gamesPlayed)); 
+                parseInt(genSet('gamesPlayed', gamesPlayed)); 
                 singel2CourtsDouble1Court(players);
             } else {
                 if (gamesPlayed < 2) {
@@ -208,9 +329,9 @@ function americanoDouble() {
     const game2Fieldset = document.getElementById('game2');
     const court2 = document.getElementById('court2');
 
-    let gamesPlayed = parseInt(sessionStorage.getItem('gamesPlayed'));
-    const matchesArray = JSON.parse(sessionStorage.getItem('matchesArray'));
-    const nonPlayingPlayerlist = JSON.parse(sessionStorage.getItem('nonPlayingPlayerlist'));
+    let gamesPlayed = parseInt(genGet('gamesPlayed'));
+    const matchesArray = JSON.parse(genGet('matchesArray'));
+    const nonPlayingPlayerlist = JSON.parse(genGet('nonPlayingPlayerlist'));
     
     if (gamesPlayed == 0) {
         // This runs first time and when it is new rounds
@@ -233,7 +354,7 @@ function americanoDouble() {
     } else if (gamesPlayed === matchesArray.length / 2) {
         // Gamesplayed sets to 0 as it starts a new round
         gamesPlayed = 0;
-        parseInt(sessionStorage.setItem('gamesPlayed', gamesPlayed)); 
+        parseInt(genSet('gamesPlayed', gamesPlayed)); 
 
         // New round of games
         if (gameSummary[3] === '1') {
@@ -310,8 +431,8 @@ function uniqueCombinations(players) {
 
         }
     }
-    sessionStorage.setItem('matchesArray', JSON.stringify(matchesArray));
-    sessionStorage.setItem('nonPlayingPlayerlist', JSON.stringify(nonPlayingPlayerlist));
+    genSet('matchesArray', JSON.stringify(matchesArray));
+    genSet('nonPlayingPlayerlist', JSON.stringify(nonPlayingPlayerlist));
 }
 
 function singleOneCourtGenerator(players) {
@@ -353,8 +474,8 @@ function singleOneCourtGenerator(players) {
         nonPlayingPlayerlist.push(nonPlayingPlayers); 
     }
 
-    sessionStorage.setItem('matchesArray', JSON.stringify(matchesArray));
-    sessionStorage.setItem('nonPlayingPlayerlist', JSON.stringify(nonPlayingPlayerlist));
+    genSet('matchesArray', JSON.stringify(matchesArray));
+    genSet('nonPlayingPlayerlist', JSON.stringify(nonPlayingPlayerlist));
     console.log('Her er matchesArray: ', matchesArray);
     console.log('Her er sittingout: ', nonPlayingPlayerlist);
 
@@ -431,8 +552,8 @@ function singleTwoCourtGenerator(players) {
     // Output the final matches
     console.log('Matches: ', matchesArray);
 
-    sessionStorage.setItem('matchesArray', JSON.stringify(matchesArray));
-    //sessionStorage.setItem('nonPlayingPlayerlist', JSON.stringify(nonPlayingPlayerlist));
+    genSet('matchesArray', JSON.stringify(matchesArray));
+    //genSet('nonPlayingPlayerlist', JSON.stringify(nonPlayingPlayerlist));
 
     console.log('MatchesArray: ', matchesArray);
     console.log('Sitting Out: ', nonPlayingPlayerlist);
@@ -705,8 +826,8 @@ function singel2CourtsDouble1Court(players) {
     console.log('MatchesArray: ', matchesArray);
     console.log('Sitting Out: ', nonPlayingPlayerlist);
 
-    sessionStorage.setItem('matchesArray', JSON.stringify(matchesArray));
-    sessionStorage.setItem('nonPlayingPlayerlist', JSON.stringify(nonPlayingPlayerlist));
+    genSet('matchesArray', JSON.stringify(matchesArray));
+    genSet('nonPlayingPlayerlist', JSON.stringify(nonPlayingPlayerlist));
 
     if (gameSummary[2] === 'single') {
         // Single play
@@ -1191,13 +1312,13 @@ function doubleTwoCourtGenerator(players) {
     matchesArray = [...finalMatchesArray];
     if (players.length > 8) {
         var nonPlayingPlayerlist = [...newSittingOut];
-        sessionStorage.setItem('nonPlayingPlayerlist', JSON.stringify(nonPlayingPlayerlist));
+        genSet('nonPlayingPlayerlist', JSON.stringify(nonPlayingPlayerlist));
     }
 
     console.log('MatchesArray: ', matchesArray);
     console.log('Sitting Out: ', nonPlayingPlayerlist);
 
-    sessionStorage.setItem('matchesArray', JSON.stringify(matchesArray));
+    genSet('matchesArray', JSON.stringify(matchesArray));
 
     playerOne.textContent = matchesArray[0][0];
     playerOneOne.textContent = matchesArray[0][1];
@@ -1251,10 +1372,8 @@ function updateScoreCourt1() {
         value2 = parseInt(scoreInput2.value);
         gameScoreCourt1.push(value1, value2);
 
-        // Store the scores in session storage
-        sessionStorage.setItem('gameScoreCourt1', JSON.stringify(gameScoreCourt1));
-        sessionStorage.setItem('scoreInput1', scoreInput1.value);
-        sessionStorage.setItem('scoreInput2', scoreInput2.value);
+        // Store the scores of the current match
+        saveCurrentScores();
 
         // Enable and disable the nextbutton
         if (gameSummary[2] === "single" && gameSummary[3] === "1") {
@@ -1308,10 +1427,8 @@ function updateScoreCourt2() {
         value4 = parseInt(scoreInput4.value);
         gameScoreCourt2.push(value3, value4);
 
-        // Store the scores in session storage
-        sessionStorage.setItem('gameScoreCourt2', JSON.stringify(gameScoreCourt2));
-        sessionStorage.setItem('scoreInput3', scoreInput3.value);
-        sessionStorage.setItem('scoreInput4', scoreInput4.value);
+        // Store the scores of the current match
+        saveCurrentScores();
 
         // Enable button if all required scores are entered
         const court1Filled = document.getElementById("scoreInput1").value && document.getElementById("scoreInput2").value;
@@ -1326,456 +1443,6 @@ function updateScoreCourt3() {
 
 }
 
-function updateLeaderboard() {
-    // function which takes the update score info and update the gameObject 
-    const matchesArray = JSON.parse(sessionStorage.getItem('matchesArray'));
-    let gamesPlayed = parseInt(sessionStorage.getItem('gamesPlayed'));
-    const gameScoreCourt1 = JSON.parse(sessionStorage.getItem('gameScoreCourt1'));
-    const gameScoreCourt2 = JSON.parse(sessionStorage.getItem('gameScoreCourt2'));
-
-    if (gameSummary[0] == 'americano' && gameSummary[2] === 'single' && players.length === 2) {
-        // Single for two players 
-        players.forEach((player, index) => {
-            if (!gameObject[player]) {
-                // Initialize player in gameObject if not already present
-                gameObject[player] = { score: 0, games: 0 };
-            }
-        
-            // Update player score and games count
-            gameObject[player].score += gameScoreCourt1[index];
-            gameObject[player].games += 1; // Increment the number of games played
-        });
-
-        // Update win and lost info
-        if (gameScoreCourt1[0] > gameScoreCourt1[1]) {
-            // Player one won
-            gameObject[players[0]].win += 1;
-            gameObject[players[1]].lost += 1;
-
-        } else {
-            // Player two won
-            gameObject[players[0]].lost += 1;
-            gameObject[players[1]].win += 1;
-        }
-        //console.log(gameObject);
-
-    } else if (gameSummary[0] == 'americano' && gameSummary[2] === 'single' && gameSummary[3] === '1') {
-        // Update the score for single play on one court
-
-        matchesArray[gamesPlayed].forEach((player, index) => {
-            gameObject[player] 
-            gameObject[player].score += gameScoreCourt1[index];
-            gameObject[player].games += 1; // Increment the number of games played
-        });  
-
-        // Update win and lost info
-        if (gameScoreCourt1[0] > gameScoreCourt1[1]) {
-            // Player one won
-            gameObject[matchesArray[gamesPlayed][0]].win += 1;
-            gameObject[matchesArray[gamesPlayed][1]].lost += 1;
-
-        } else {
-            // Player two won
-            gameObject[matchesArray[gamesPlayed][0]].lost += 1;
-            gameObject[matchesArray[gamesPlayed][1]].win += 1;
-        }
-
-    } else if (gameSummary[0] == 'americano' && gameSummary[2] === 'single' && gameSummary[3] == '2') {
-        // Update the score for singel play with two courts
-
-        if (gamesPlayed === 0) {
-            // first round
-            // First court
-            matchesArray[gamesPlayed].forEach((player, index) => {
-                gameObject[player] 
-                gameObject[player].score += gameScoreCourt1[index];
-                gameObject[player].games += 1; // Increment the number of games played
-            });  
-        
-            // Second court
-            matchesArray[gamesPlayed+1].forEach((player, index) => {
-                gameObject[player] 
-                gameObject[player].score += gameScoreCourt2[index];
-                gameObject[player].games += 1; // Increment the number of games played
-            }); 
-            
-            // Update win and lost info on first court
-            if (gameScoreCourt1[0] > gameScoreCourt1[1]) {
-                // Player one won
-                gameObject[matchesArray[0][0]].win += 1;
-                gameObject[matchesArray[0][1]].lost += 1;
-
-            } else {
-                // Player two won
-                gameObject[matchesArray[0][0]].lost += 1;
-                gameObject[matchesArray[0][1]].win += 1;
-            }
-            
-            // Update win and lost info on second court
-            if (gameScoreCourt2[0] > gameScoreCourt2[1]) {
-                // Player one won
-                gameObject[matchesArray[1][0]].win += 1;
-                gameObject[matchesArray[1][1]].lost += 1;
-
-            } else {
-                // Player two won
-                gameObject[matchesArray[1][0]].lost += 1;
-                gameObject[matchesArray[1][1]].win += 1;
-            }
-
-            //console.log(gameObject);
-
-        } else {
-            // All games except the first match 
-
-            if (gamesPlayed < 2) {
-                // Second match
-                const gameNumber = gamesPlayed + 1;
-
-                // First court
-                matchesArray[gameNumber].forEach((player, index) => {
-                    gameObject[player] 
-                    gameObject[player].score += gameScoreCourt1[index];
-                    gameObject[player].games += 1; // Increment the number of games played
-                });  
-                
-                // Second court
-                matchesArray[gameNumber+1].forEach((player, index) => {
-                    gameObject[player] 
-                    gameObject[player].score += gameScoreCourt2[index];
-                    gameObject[player].games += 1; // Increment the number of games played
-                });  
-
-                // Update win and lost info on first court
-                if (gameScoreCourt1[0] > gameScoreCourt1[1]) {
-                    // Player one won
-                    gameObject[matchesArray[gameNumber][0]].win += 1;
-                    gameObject[matchesArray[gameNumber][1]].lost += 1;
-
-                } else {
-                    // Player two won
-                    gameObject[matchesArray[gameNumber][0]].lost += 1;
-                    gameObject[matchesArray[gameNumber][1]].win += 1;
-                }
-                
-                // Update win and lost info on second court
-                if (gameScoreCourt2[0] > gameScoreCourt2[1]) {
-                    // Player one won
-                    gameObject[matchesArray[gameNumber+1][0]].win += 1;
-                    gameObject[matchesArray[gameNumber+1][1]].lost += 1;
-
-                } else {
-                    // Player two won
-                    gameObject[matchesArray[gameNumber+1][0]].lost += 1;
-                    gameObject[matchesArray[gameNumber+1][1]].win += 1;
-                }
-                
-                //console.log(gameObject);
-
-            } else {
-                // Rest of the matches 
-                const gameNumber = gamesPlayed * 2;
-
-                // First court
-                matchesArray[gameNumber].forEach((player, index) => {
-                    gameObject[player] 
-                    gameObject[player].score += gameScoreCourt1[index];
-                    gameObject[player].games += 1; // Increment the number of games played
-                });  
-                
-                // Second court
-                matchesArray[gameNumber+1].forEach((player, index) => {
-                    gameObject[player] 
-                    gameObject[player].score += gameScoreCourt2[index];
-                    gameObject[player].games += 1; // Increment the number of games played
-                });  
-
-                // Update win and lost info on first court
-                if (gameScoreCourt1[0] > gameScoreCourt1[1]) {
-                    // Player one won
-                    gameObject[matchesArray[gameNumber][0]].win += 1;
-                    gameObject[matchesArray[gameNumber][1]].lost += 1;
-
-                } else {
-                    // Player two won
-                    gameObject[matchesArray[gameNumber][0]].lost += 1;
-                    gameObject[matchesArray[gameNumber][1]].win += 1;
-                }
-                
-                // Update win and lost info on second court
-                if (gameScoreCourt2[0] > gameScoreCourt2[1]) {
-                    // Player one won
-                    gameObject[matchesArray[gameNumber+1][0]].win += 1;
-                    gameObject[matchesArray[gameNumber+1][1]].lost += 1;
-
-                } else {
-                    // Player two won
-                    gameObject[matchesArray[gameNumber+1][0]].lost += 1;
-                    gameObject[matchesArray[gameNumber+1][1]].win += 1;
-                }
-                
-            }
-        }
-
-    } else if (gameSummary[0] == 'americano' && gameSummary[2] === 'double' && gameSummary[3] == '1') {
-        // Update the score for americano, double on one court
-
-        if (gamesPlayed === 0) {
-       
-            // Update score and games played for both players in the first match
-            matchesArray[gamesPlayed].forEach(player => {
-                // Update the score and games played for the player
-                gameObject[player].score += gameScoreCourt1[0]; 
-                gameObject[player].games += 1;  
-            }); 
-            
-            matchesArray[gamesPlayed+1].forEach(player => {
-                // Update the score and games played for the player
-                gameObject[player].score += gameScoreCourt1[1]; 
-                gameObject[player].games += 1;  
-            });  
-
-            // Update win and lost info on first court
-            if (gameScoreCourt1[0] > gameScoreCourt1[1]) {
-                // Players one won
-                gameObject[matchesArray[0][0]].win += 1;
-                gameObject[matchesArray[0][1]].win += 1;
-                gameObject[matchesArray[1][0]].lost += 1;
-                gameObject[matchesArray[1][1]].lost += 1;
-
-            } else {
-                // Players two won
-                gameObject[matchesArray[0][0]].lost += 1;
-                gameObject[matchesArray[0][1]].lost += 1;
-                gameObject[matchesArray[1][0]].win += 1;
-                gameObject[matchesArray[1][1]].win += 1;
-            }
-        
-
-        } else {
-            // Update the score for the rest of the matches 
-
-            var gameNumber = gamesPlayed * 2;
-
-            matchesArray[gameNumber].forEach(player => {
-                // Update the score and games played for the player
-                gameObject[player].score += gameScoreCourt1[0]; 
-                gameObject[player].games += 1;  
-            }); 
-            
-            matchesArray[gameNumber+1].forEach(player => {
-                // Update the score and games played for the player
-                gameObject[player].score += gameScoreCourt1[1]; 
-                gameObject[player].games += 1;  
-            });  
-
-            // Update win and lost info on first court
-            if (gameScoreCourt1[0] > gameScoreCourt1[1]) {
-                // Players one won
-                gameObject[matchesArray[gameNumber][0]].win += 1;
-                gameObject[matchesArray[gameNumber][1]].win += 1;
-                gameObject[matchesArray[gameNumber+1][0]].lost += 1;
-                gameObject[matchesArray[gameNumber+1][1]].lost += 1;
-
-            } else {
-                // Players two won
-                gameObject[matchesArray[gameNumber][0]].lost += 1;
-                gameObject[matchesArray[gameNumber][1]].lost += 1;
-                gameObject[matchesArray[gameNumber+1][0]].win += 1;
-                gameObject[matchesArray[gameNumber+1][1]].win += 1;
-            }
-        
-        };     
-               
-    } else if (gameSummary[0] == 'americano' && gameSummary[2] === 'double' && gameSummary[3] == '2') {
-        // Update the score for americano, double on two courts
-
-        if (gamesPlayed === 0) {
-       
-            // Update score and games: court 1
-            matchesArray[gamesPlayed].forEach(player => {
-                // Update the score and games played for the player
-                gameObject[player].score += gameScoreCourt1[0]; 
-                gameObject[player].games += 1;  
-            }); 
-            
-            matchesArray[gamesPlayed+1].forEach(player => {
-                // Update the score and games played for the player
-                gameObject[player].score += gameScoreCourt1[1]; 
-                gameObject[player].games += 1;  
-            });  
-
-            // Update score and games: court 2
-            matchesArray[gamesPlayed+2].forEach((player) => {
-                gameObject[player] 
-                gameObject[player].score += gameScoreCourt2[0];
-                gameObject[player].games += 1; // Increment the number of games played
-            });  
-
-            matchesArray[gamesPlayed+3].forEach((player) => {
-                gameObject[player] 
-                gameObject[player].score += gameScoreCourt2[1];
-                gameObject[player].games += 1; // Increment the number of games played
-            });  
-
-            // Update win and lost info on first court
-            if (gameScoreCourt1[0] > gameScoreCourt1[1]) {
-                // Players one won
-                gameObject[matchesArray[0][0]].win += 1;
-                gameObject[matchesArray[0][1]].win += 1;
-                gameObject[matchesArray[1][0]].lost += 1;
-                gameObject[matchesArray[1][1]].lost += 1;
-
-            } else {
-                // Players two won
-                gameObject[matchesArray[0][0]].lost += 1;
-                gameObject[matchesArray[0][1]].lost += 1;
-                gameObject[matchesArray[1][0]].win += 1;
-                gameObject[matchesArray[1][1]].win += 1;
-            }
-            
-            // Update win and lost info on second court
-            if (gameScoreCourt2[0] > gameScoreCourt2[1]) {
-                // Players one won
-                gameObject[matchesArray[2][0]].win += 1;
-                gameObject[matchesArray[2][1]].win += 1;
-                gameObject[matchesArray[3][0]].lost += 1;
-                gameObject[matchesArray[3][1]].lost += 1;
-
-            } else {
-                // Players two won
-                gameObject[matchesArray[2][0]].lost += 1;
-                gameObject[matchesArray[2][1]].lost += 1;
-                gameObject[matchesArray[3][0]].win += 1;
-                gameObject[matchesArray[3][1]].win += 1;
-            }
-        
-            
-        } else {
-            // Update the score for the rest of the matches 
-
-            var gameNumber = gamesPlayed * 4;
-
-            // Update score and games: court 1
-            matchesArray[gameNumber].forEach(player => {
-                // Update the score and games played for the player
-                gameObject[player].score += gameScoreCourt1[0]; 
-                gameObject[player].games += 1;  
-            }); 
-            
-            matchesArray[gameNumber+1].forEach(player => {
-                // Update the score and games played for the player
-                gameObject[player].score += gameScoreCourt1[1]; 
-                gameObject[player].games += 1;  
-            });  
-
-            // Update score and games: court 2
-            matchesArray[gameNumber+2].forEach((player) => {
-                gameObject[player] 
-                gameObject[player].score += gameScoreCourt2[0];
-                gameObject[player].games += 1; // Increment the number of games played
-            });  
-
-            matchesArray[gameNumber+3].forEach((player) => {
-                gameObject[player] 
-                gameObject[player].score += gameScoreCourt2[1];
-                gameObject[player].games += 1; // Increment the number of games played
-            });  
-            
-                        // Update win and lost info on first court
-            if (gameScoreCourt1[0] > gameScoreCourt1[1]) {
-                // Players one won
-                gameObject[matchesArray[gameNumber][0]].win += 1;
-                gameObject[matchesArray[gameNumber][1]].win += 1;
-                gameObject[matchesArray[gameNumber+1][0]].lost += 1;
-                gameObject[matchesArray[gameNumber+1][1]].lost += 1;
-
-            } else {
-                // Players two won
-                gameObject[matchesArray[gameNumber][0]].lost += 1;
-                gameObject[matchesArray[gameNumber][1]].lost += 1;
-                gameObject[matchesArray[gameNumber+1][0]].win += 1;
-                gameObject[matchesArray[gameNumber+1][1]].win += 1;
-            }
-            
-            // Update win and lost info on second court
-            if (gameScoreCourt2[0] > gameScoreCourt2[1]) {
-                // Players one won
-                gameObject[matchesArray[gameNumber+2][0]].win += 1;
-                gameObject[matchesArray[gameNumber+2][1]].win += 1;
-                gameObject[matchesArray[gameNumber+3][0]].lost += 1;
-                gameObject[matchesArray[gameNumber+3][1]].lost += 1;
-
-            } else {
-                // Players two won
-                gameObject[matchesArray[gameNumber+2][0]].lost += 1;
-                gameObject[matchesArray[gameNumber+2][1]].lost += 1;
-                gameObject[matchesArray[gameNumber+3][0]].win += 1;
-                gameObject[matchesArray[gameNumber+3][1]].win += 1;
-            }
-            
-        };     
-    }
-
-    // Calculating the average score 
-    players.forEach(player => {
-        // Update player score and games count
-        if (gameObject[player].games > 0) {
-            let avg = gameObject[player].score / gameObject[player].games;
-            gameObject[player].average = avg % 1 === 0 ? avg : (avg).toFixed(1);
-        }
-    });
-    
-    // Convert the object to an array for sorting
-    const sortedArray = Object.entries(gameObject)
-    .map(([name, data]) => ({ name, ...data }))
-    .sort((a, b) => {
-    // First, compare scores
-        if (b.score !== a.score) {
-            return b.score - a.score; // Higher score first
-        }
-        // If scores are the same, compare wins
-        return b.win - a.win; // Higher number of wins first
-    });
-    
-    // Updating the the object based on score
-    const sortedGameObject = {};
-    sortedArray.forEach(player => {
-        sortedGameObject[player.name] = { score: player.score, win: player.win, average: player.average, lost: player.lost, games: player.games };
-    });
-
-    // Checking if players have same score 
-    players.forEach(player => {
-        // Update player score and games count
-        if (gameObject[player].games > 0) {
-            let avg = gameObject[player].score / gameObject[player].games;
-            gameObject[player].average = avg % 1 === 0 ? avg : (avg).toFixed(1);
-        }
-    });
-
-    //console.log('Her er oppdatert object etter score: ', sortedGameObject);
-
-    // ________updating the leaderboard___________  
-    //let tableBody = document.getElementById("leaderboardBody");
-
-
-    // Sets the heading
-    //tableBody.innerHTML = "<tr><th>Player</th><th>G</th><th>W</th><th>L</th><th>Avg.</th><th>Score</th></tr>";
-
-    /*
-    // Iterate over the object and populate the table
-    for (let player in sortedGameObject) {
-        if (sortedGameObject.hasOwnProperty(player)) {
-            let playerData = sortedGameObject[player];
-            let row = `<tr><td><strong>${player}</strong></td><td>${playerData.games}</td><td>${playerData.win}</td><td>${playerData.lost}</td><td>${playerData.average}</td><td>${playerData.score}</td></tr>`;
-            tableBody.innerHTML += row;
-        }
-    }*/
-
-    showLeaderboard(sortedGameObject);
-
-}
-
 function nextMatch() {
     const scoreInput1 = document.getElementById("scoreInput1");
     const scoreInput2 = document.getElementById("scoreInput2");
@@ -1787,7 +1454,7 @@ function nextMatch() {
     var value2 = parseInt(scoreInput2.value) || 0;
     var value3 = parseInt(scoreInput3.value) || 0;
     var value4 = parseInt(scoreInput4.value) || 0;
-    let gamesPlayed = sessionStorage.getItem('gamesPlayed');
+    let gamesPlayed = genGet('gamesPlayed');
 
     // A court score is valid when both fields are filled and add up to the selected points
     const gamePoints = parseInt(gameSummary[1]);
@@ -1805,46 +1472,28 @@ function nextMatch() {
     } else {
         clearError(); // Erease error message
 
-        // Update the leaderboard 
-        updateLeaderboard();
+        // Store the result of this match
+        const match = state.matches[state.current];
+        match.scores = readCourtScores();
+        match.done = true;
 
-        // Hide leaderboard
-        leaderboard.style.display = "none";  // Hide the fieldset
-
-        // Hide info
-        infoFieldset.style.display = "none";  // Hide the fieldset
-
-        // Update the games played 
-        gamesPlayed++;
-        parseInt(sessionStorage.setItem('gamesPlayed', gamesPlayed)); 
-    
-        // Setting the score input as 0
-        scoreInput1.value = "";
-        scoreInput1.setAttribute("placeholder", "Score");
-        scoreInput2.value = "";
-        scoreInput2.setAttribute("placeholder", "Score");   
-
-        if (gameSummary[3] === '2') {
-            // Setting the score input as 0
-            scoreInput3.value = "";
-            scoreInput3.setAttribute("placeholder", "Score");
-            scoreInput4.value = "";
-            scoreInput4.setAttribute("placeholder", "Score");              
+        if (state.current === state.matches.length - 1) {
+            // Last stored match: let the generator draw a new one and store it
+            const gamesPlayed = parseInt(genGet('gamesPlayed')) + 1;
+            genSet('gamesPlayed', gamesPlayed);
+            generateNextMatch();
+            state.matches.push(captureMatch());
         }
-        
-        if (gameSummary[0] === 'americano' && gameSummary[2] === 'single') {
-            // Single!
-            americanoSingle();  
-        
-        } else if (gameSummary[0] === 'americano' && gameSummary[2] === 'double') {
-            // Double!
-            americanoDouble();
+        state.current++;
+        saveState(state);
 
-        }   
+        // Hide leaderboard and info
+        leaderboard.style.display = "none";
+        infoFieldset.style.display = "none";
+
+        renderMatch(state.current);
+        refreshLeaderboard();
     }; 
-    nextMatchButton.disabled = true; // disable nextMatchButton
-    //document.querySelector("button[onclick='nextMatch()']").disabled = false; // Enable the "Next match" button
-    document.getElementById("leaderboardButton").disabled = false;
 } 
 
 function showError(message) {
@@ -1866,8 +1515,8 @@ function clearError() {
 function infoFieldset() {
     let infoElement = document.getElementById("info");
     let infoFieldset = document.getElementById("infoFieldset");
-    let gamesPlayed = parseInt(sessionStorage.getItem('gamesPlayed'));
-    const matchesArray = JSON.parse(sessionStorage.getItem('matchesArray'));
+    let gamesPlayed = parseInt(genGet('gamesPlayed'));
+    const matchesArray = JSON.parse(genGet('matchesArray'));
     const text = "Type:"
     var noRounds = 0;
     var courtType = 0;

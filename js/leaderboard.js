@@ -1,5 +1,5 @@
 // Column the leaderboard is sorted by: 'score' (default) or 'average'
-let leaderboardSortKey = 'score';
+let leaderboardSortKey = (typeof state !== 'undefined' && state && state.sortKey) || 'score';
 // Last data passed to showLeaderboard, used to re-render when sorting changes
 let lastLeaderboardData = null;
 
@@ -24,6 +24,9 @@ function createSortableHeader(label, sortKey) {
     header.textContent = isActive ? label + ' ▼' : label;
     header.addEventListener('click', () => {
         leaderboardSortKey = sortKey;
+        // Remember the chosen sorting in the stored tournament
+        state.sortKey = sortKey;
+        saveState(state);
         showLeaderboard(lastLeaderboardData);
     });
     return header;

@@ -54,6 +54,12 @@
                 </a>
                 <h2 style="display: none;">Select game setup for you padel match</h2>
             </div>
+            <div id="resumeContainer" style="display: none;">
+                <p>You have a tournament in progress.</p>
+                <button type="button" id="resumeButton" onclick="resumeTournament()">Continue</button>
+                <button type="button" id="newTournamentButton" onclick="startNewTournament()">Start new</button>
+            </div>
+            <div id="setupContainer">
             <form id="playerForm"></form>
                 <fieldset id="type-of-game">
                     <legend class="header">Type of game</legend>
@@ -94,11 +100,13 @@
             <div id="startButton-container">
                 <!-- Submit button -->
                 <button id="startButton" onclick="startGame()">Start</button>
-            </div>   
+            </div>
+            </div>
         </main>                
         <div class="bottom-container">
             <p>&copy; 2025 PadelScore.app. <br> All rights reserved.</p>
         </div>
+        <script src="js/state.js"></script>
         <script src="js/script.js"></script>
     </body>
 </html>

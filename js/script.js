@@ -14,12 +14,12 @@ function gameInfo() {
     const selectedTypeOfCourts = typeOfCourts.querySelector('input[name="court-type"]:checked').value;
     const selectedNumberOfCourts = numberOfCourts.querySelector('input[name="courts"]:checked').value;
 
-    const gameSummary = [selectedTypeOfGame,selectedNumberOfPoints,selectedTypeOfCourts,selectedNumberOfCourts];
-
-    sessionStorage.setItem('gameSummary', JSON.stringify(gameSummary));
-
-    console.log("Nå kjøres gameInfo :)");
-    console.log("Her er gameSummary: ", gameSummary);
+    return {
+        format: selectedTypeOfGame,
+        points: selectedNumberOfPoints,
+        type: selectedTypeOfCourts,
+        courts: selectedNumberOfCourts
+    };
 }
 
 function addPlayers() {
@@ -68,9 +68,6 @@ function updatePlayerList() {
     // clear existing list items
     playerList.innerHTML = "";
 
-    // save the names in a list 
-    sessionStorage.setItem('namesData', JSON.stringify(playerNames));
-
     // add each name to the list
     playerNames.forEach((name, index) => {
         const listItem = document.createElement("li");
@@ -108,23 +105,14 @@ function deletePlayer(index) {
     // Remove the player from the array based on index
     playerNames.splice(index, 1);
 
-    // Update session storage
-    sessionStorage.setItem('namesData', JSON.stringify(playerNames));
-
     // Update the displayed player list
     updatePlayerList();
 }
 
 function startGame() {
-    gameInfo();
-
-    const retrievedSummary = sessionStorage.getItem('gameSummary');
-    const gameSummary = JSON.parse(retrievedSummary);
-    const retrievedNames = sessionStorage.getItem('namesData');
-    const players = JSON.parse(retrievedNames);
-    
-    console.log("GameSummary: ", gameSummary);
-    console.log("Players: ", players);
+    const setup = gameInfo();
+    const gameSummary = setupToGameSummary(setup);
+    const players = playerNames.slice();
 
     if (gameSummary[2] == 'single' && gameSummary[3] == 1 && players.length < 2) {
         // Single, one court and less than 2 players
@@ -163,8 +151,9 @@ function startGame() {
 
     } else {
         // This will go if no error messages
-        clearError(error);
-        window.location.href = "game.html"; 
+        clearError();
+        saveState(createState(setup, players));
+        window.location.href = "game.html";
     }
 
     //gameInfo();
@@ -181,3 +170,29 @@ function clearError() {
     errorMessageElement.innerHTML = "";
     errorMessageElement.style.display = "none"; // Hide the error message
 }
+
+// Resume or start new when a tournament is already stored
+function showResumeChoice() {
+    const state = loadState();
+    const resume = document.getElementById("resumeContainer");
+    const setupForm = document.getElementById("setupContainer");
+    if (state) {
+        resume.style.display = "block";
+        setupForm.style.display = "none";
+    } else {
+        resume.style.display = "none";
+        setupForm.style.display = "block";
+    }
+}
+
+function resumeTournament() {
+    window.location.href = "game.html";
+}
+
+function startNewTournament() {
+    if (!confirm("Start a new tournament? The current tournament will be deleted.")) return;
+    clearState();
+    showResumeChoice();
+}
+
+showResumeChoice();
