@@ -17,8 +17,8 @@ Simple padel score web app, mainly americano format. Plain HTML, JavaScript and 
 ## Plan
 a. Small bug fixes (done)
 b. New data model: store all state in localStorage, results per match, back button, edit earlier matches (done)
-c. Expanded table: score per player per match, readable in landscape with horizontal scroll
-d. Fixed rotation schedule (round-robin) instead of random retry loops, fair sit-outs
+c. Expanded table: score per player per match, readable in landscape with horizontal scroll (done)
+d. Fixed rotation schedule (round-robin) instead of random retry loops, fair sit-outs (done)
 e. UI improvements, mobile first
 f. Deploy (free, European if possible; currently Domeneshop)
 g. Analytics with Lodd (lodd.dev, cookieless)

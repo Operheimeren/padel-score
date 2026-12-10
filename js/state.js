@@ -30,8 +30,7 @@ function createState(setup, players) {
         players: players,
         matches: [],
         current: 0,
-        sortKey: 'score',
-        gen: {}
+        sortKey: 'score'
     };
 }
 

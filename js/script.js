@@ -111,43 +111,15 @@ function deletePlayer(index) {
 
 function startGame() {
     const setup = gameInfo();
-    const gameSummary = setupToGameSummary(setup);
     const players = playerNames.slice();
 
-    if (gameSummary[2] == 'single' && gameSummary[3] == 1 && players.length < 2) {
-        // Single, one court and less than 2 players
-        var error = "You need to be at least two players.";
+    // Allowed number of players comes from the rotation schedule
+    const limits = Schedule.playerLimits(setup);
+    const courtText = setup.courts == 1 ? "one court" : "two courts";
+    if (players.length < limits.min || players.length > limits.max) {
+        var error = "A " + setup.type + " game with " + courtText + "<br>needs " +
+                    limits.min + " to " + limits.max + " players.";
         showError(error); // Display error message
-
-    } else if (gameSummary[2] == 'single' && gameSummary[3] == 2 && players.length < 4) {
-        // Single, two courts and less than 4 players
-        var error = "You need to be at least four players.";
-        showError(error); // Display error message
-
-    } else if (gameSummary[2] == 'single' && gameSummary[3] == 2 && players.length > 6) {
-        // Single, two courts and more than than 6 players (many on the bench and infinity)
-        var error = "You need to be less than 7 players<br>in a single game with two courts.";
-        showError(error); // Display error message   
-
-    } else if (gameSummary[2] == 'single' && gameSummary[3] == 3 && players.length < 6) {
-        // Single, three courts and less than 6 players
-        var error = "You need to be at least six players.";
-        showError(error); // Display error message 
-    
-    } else if (gameSummary[2] == 'double' && gameSummary[3] == 1 && players.length > 6) {
-        // Double, one court and more than than 6 players (many on the bench and infinity)
-        var error = "You need to be less than 7 players<br>in double game with one cours.";
-        showError(error); // Display error message 
-
-    } else if (gameSummary[2] == 'double' && gameSummary[3] == 1 && players.length < 4) {
-        // Double, one court and less than than 4 players (many on the bench and infinity)
-        var error = "You need to be at least 4 players<br>in double game with one court.";
-        showError(error); // Display error message 
-
-    } else if (gameSummary[2] == 'double' && gameSummary[3] == 2 && players.length < 8) {
-        // Double, two court and more than less than 7 players 
-        var error = "You need to be at least 8 players<br>in double game with two courts.";
-        showError(error); // Display error message    
 
     } else {
         // This will go if no error messages
