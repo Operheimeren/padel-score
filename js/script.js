@@ -43,62 +43,72 @@ function addPlayers() {
         // Adds the name with uppercase to the playerNames array
         playerNames.push(formattedName.toString());
 
-        // clear the input field
+        // clear the input field and keep it ready for the next name
         newPlayer.value = "";
         updatePlayerList();
+        newPlayer.focus();
     } 
 
 }
 
 function handleEnterKey(event) {
-    // Checks if the Enter or "Go" key has been pressed
-    if (event.key === "Enter" || event.key === "Go") {
+    // Enter adds the player; preventDefault keeps the keyboard open on mobile
+    if (event.key === "Enter" || event.keyCode === 13) {
+        event.preventDefault(); // Also stops the form submit, so the player is added once
         addPlayers();
-        event.preventDefault(); // Prevent default behavior like form submission
     }
 }
 
 // Add event listener to detect "Enter" key on the input
 document.getElementById("newPlayer").addEventListener("keydown", handleEnterKey);
 
+// Fallback: if the keyboard's Enter submits the form instead, add the player from there
+document.getElementById("addPlayerForm").addEventListener("submit", event => {
+    event.preventDefault();
+    addPlayers();
+});
+
+// Tapping Add must not take focus from the name field, so the keyboard stays open
+document.getElementById("addButton").addEventListener("pointerdown", event => event.preventDefault());
+document.getElementById("addButton").addEventListener("mousedown", event => event.preventDefault());
+
 function updatePlayerList() {
-    // get the list element
+    // Show the players, each with a remove button
     const playerList = document.getElementById("playerList");
+    playerList.replaceChildren();
 
-    // clear existing list items
-    playerList.innerHTML = "";
-
-    // add each name to the list
     playerNames.forEach((name, index) => {
         const listItem = document.createElement("li");
 
-        // Set up flex styling on list items
-        listItem.style.display = "flex";
-        listItem.style.justifyContent = "space-between";
-        listItem.style.alignItems = "center";
-        listItem.style.width = "150px"; // Set a fixed width to ensure alignment
+        const nameText = document.createElement("span");
+        nameText.className = "player-name";
+        nameText.textContent = name;
 
-        // Create the text node with player name 
-        const nameText = document.createTextNode(name);
-        listItem.appendChild(nameText);
-
-        // Create a delete button for each player
         const deleteButton = document.createElement("button");
-        deleteButton.textContent = "X";
-        //deleteButton.style.marginLeft = "10px"
-
-        // Add click event listener to delete players
+        deleteButton.type = "button";
+        deleteButton.className = "remove-player";
+        deleteButton.textContent = "\u00d7";
+        deleteButton.setAttribute("aria-label", "Remove " + name);
         deleteButton.onclick = function() {
             deletePlayer(index);
         };
 
-        // Append the delete button to the list item 
-        listItem.appendChild(deleteButton);
-
-        // Append the list item to the player list 
+        listItem.append(nameText, deleteButton);
         playerList.appendChild(listItem);
-
     });
+
+    document.getElementById("clearPlayersButton").style.display = playerNames.length > 0 ? "inline-block" : "none";
+    updatePlayerCount();
+}
+
+function updatePlayerCount() {
+    // "5 players (4-7)": number of players and the allowed range for the chosen setup
+    const limits = Schedule.playerLimits(gameInfo());
+    const count = document.getElementById("number-of-players");
+    const n = playerNames.length;
+    count.textContent = n + (n === 1 ? " player" : " players") + " (" + limits.min + "\u2013" + limits.max + ")";
+    // Red only when there are too many; too few is normal while players are being added
+    count.classList.toggle("out-of-range", n > limits.max);
 }
 
 function deletePlayer(index) {
@@ -108,6 +118,46 @@ function deletePlayer(index) {
     // Update the displayed player list
     updatePlayerList();
 }
+
+function clearPlayers() {
+    // Start blank: no players, default setup, and forget the last used setup
+    if (!confirm("Clear the player list and start blank?")) return;
+    playerNames.length = 0;
+    clearLastSetup();
+    applySetup(DEFAULT_SETUP);
+    clearError();
+    updatePlayerList();
+}
+
+const DEFAULT_SETUP = { format: 'americano', points: '21', type: 'double', courts: '1' };
+
+function applySetup(setup) {
+    // Select the radio buttons for a stored setup
+    const select = (name, value) => {
+        const input = document.querySelector('input[name="' + name + '"][value="' + value + '"]');
+        if (input) input.checked = true;
+    };
+    select('game', setup.format);
+    select('points', setup.points);
+    select('court-type', setup.type);
+    select('courts', setup.courts);
+}
+
+function loadLastPlayers() {
+    // Start from the setup and players of the last tournament, if any
+    const last = loadLastSetup();
+    if (!last) return;
+    if (last.setup) applySetup(last.setup);
+    if (Array.isArray(last.players)) {
+        last.players.forEach(p => { if (typeof p === 'string') playerNames.push(p); });
+    }
+}
+
+// The allowed number of players depends on single/double and courts
+["court-type", "courts"].forEach(name => {
+    document.querySelectorAll('input[name="' + name + '"]').forEach(input =>
+        input.addEventListener("change", updatePlayerCount));
+});
 
 function startGame() {
     const setup = gameInfo();
@@ -124,6 +174,7 @@ function startGame() {
     } else {
         // This will go if no error messages
         clearError();
+        saveLastSetup(setup, players);
         saveState(createState(setup, players));
         window.location.href = "game.html";
     }
@@ -171,4 +222,9 @@ function startNewTournament() {
     showResumeChoice();
 }
 
+// Footer year
+document.querySelectorAll(".current-year").forEach(el => { el.textContent = new Date().getFullYear(); });
+
+loadLastPlayers();
+updatePlayerList();
 showResumeChoice();

@@ -1,0 +1,374 @@
+/* Shared design base: colors, typography, cards, buttons and inputs.
+   Light mode is the default; dark mode follows the phone's setting. */
+
+:root {
+    color-scheme: light;
+
+    --bg: #f2f4f7;
+    --surface: #ffffff;
+    --surface-2: #e9edf2;
+    --text: #18212c;
+    --muted: #556272;
+    --border: #d9dfe7;
+
+    --primary: #3b6aa8;          /* Logo blue, darkened a little for contrast with white text */
+    --primary-pressed: #2f5a91;
+    --primary-text: #3b6aa8;     /* Primary color used as text on a surface */
+    --primary-soft: #e4ecf7;
+    --on-primary: #ffffff;
+    --accent: #f7dc1e;           /* Ball yellow, used sparingly */
+
+    --danger: #c62828;
+    --danger-soft: #fdecec;
+    --win: #d7f0da;
+    --loss: #fbdcdc;
+
+    --header-bg: #4477ba;        /* Logo blue; the header logo has a transparent background */
+    --header-text: #ffffff;
+
+    --radius: 14px;
+    --radius-small: 10px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+    --tap: 44px;                 /* Minimum touch target */
+    --page-width: 560px;
+
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Dark mode, chosen in the menu */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #10151b;
+    --surface: #1b222b;
+    --surface-2: #2a333e;
+    --text: #f1f4f8;
+    --muted: #b6c1ce;
+    --border: #3a4552;
+
+    --primary: #3d74bf;
+    --primary-pressed: #4a80c8;
+    --primary-text: #93b9ec;
+    --primary-soft: #22324a;
+    --on-primary: #ffffff;
+
+    --danger: #ff8a8a;
+    --danger-soft: #3d2023;
+    --win: #1f4529;
+    --loss: #4f252d;
+
+    --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Header with logo */
+.app-header {
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 6px 8px 6px 14px;
+    padding-top: calc(6px + env(safe-area-inset-top));
+}
+
+.header-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: var(--page-width);
+    margin: 0 auto;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.logo {
+    width: 44px;
+    height: 44px;
+}
+
+/* Menu */
+.menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap);
+    height: var(--tap);
+    border: none;
+    border-radius: var(--radius-small);
+    background: transparent;
+    color: var(--header-text);
+    cursor: pointer;
+}
+
+.menu-button:active,
+.menu-button[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.menu-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 50;
+    width: min(280px, calc(100vw - 24px));
+    padding: 14px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.menu-panel[hidden] {
+    display: none;
+}
+
+#maintitle {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Page content */
+.page {
+    flex: 1;
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.card-title {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+/* Buttons */
+.btn {
+    min-height: var(--tap);
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-small);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.btn-primary:not(:disabled):active {
+    background: var(--primary-pressed);
+}
+
+.btn-secondary {
+    background: var(--surface);
+    color: var(--primary-text);
+    border-color: var(--border);
+}
+
+.btn-secondary:not(:disabled):active {
+    background: var(--primary-soft);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--primary-text);
+}
+
+.btn-small {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+}
+
+.btn-outline-danger {
+    background: transparent;
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.btn-outline-danger:active {
+    background: var(--danger-soft);
+}
+
+.btn-large {
+    width: 100%;
+    min-height: 52px;
+    font-size: 18px;
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+}
+
+.button-row .btn {
+    flex: 1;
+}
+
+/* Inputs */
+.text-input {
+    min-height: var(--tap);
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;             /* 16px stops iOS from zooming in on focus */
+}
+
+.text-input:focus,
+.btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+/* Segmented control built from radio buttons */
+.field {
+    border: none;
+    margin: 0 0 14px;
+    padding: 0;
+    min-width: 0;
+}
+
+.field:last-child {
+    margin-bottom: 0;
+}
+
+.field-label {
+    padding: 0;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.segmented {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    background: var(--surface-2);
+    border-radius: var(--radius-small);
+}
+
+.segmented label {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    border-radius: 8px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.segmented input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.segmented label:has(input:checked) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.segmented label:has(input:focus-visible) {
+    outline: 2px solid var(--primary);
+}
+
+/* Messages */
+.alert {
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    border-radius: var(--radius-small);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Footer */
+.bottom-container {
+    padding: 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.bottom-container p {
+    margin: 0;
+}

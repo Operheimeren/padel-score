@@ -20,8 +20,9 @@ b. New data model: store all state in localStorage, results per match, back butt
 c. Expanded table: score per player per match, readable in landscape with horizontal scroll (done)
 d. Fixed rotation schedule (round-robin) instead of random retry loops, fair sit-outs (done)
 e. UI improvements, mobile first
-f. Deploy (free, European if possible; currently Domeneshop)
-g. Analytics with Lodd (lodd.dev, cookieless)
+f. PWA: installable on home screen, works offline. Also solves cache versioning of CSS/JS files via the service worker, so phones get new files after a change.
+g. Deploy (free, European if possible; currently Domeneshop)
+h. Analytics with Lodd (lodd.dev, cookieless)
 
 ## Later
 - Tap a match in the extended leaderboard to jump to it and correct the result.

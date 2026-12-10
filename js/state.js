@@ -38,3 +38,25 @@ function setupToGameSummary(setup) {
     // The game page still uses the old array form: [format, points, type, courts]
     return [setup.format, setup.points, setup.type, setup.courts];
 }
+
+// Last used setup and players, kept separately so a new tournament can start from them
+const LAST_SETUP_KEY = 'padelscore.lastSetup';
+
+function loadLastSetup() {
+    const raw = localStorage.getItem(LAST_SETUP_KEY);
+    if (raw === null) return null;
+    try {
+        return JSON.parse(raw);
+    } catch (e) {
+        console.error('Stored last setup could not be parsed:', e);
+        return null;
+    }
+}
+
+function saveLastSetup(setup, players) {
+    localStorage.setItem(LAST_SETUP_KEY, JSON.stringify({ setup: setup, players: players }));
+}
+
+function clearLastSetup() {
+    localStorage.removeItem(LAST_SETUP_KEY);
+}
