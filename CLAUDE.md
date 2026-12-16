@@ -13,6 +13,7 @@ Simple padel score web app, mainly americano format. Plain HTML, JavaScript and 
 - Leaderboard default sort: total score, wins as tiebreak. Avg. and Score columns are clickable to sort.
 - Tournament continues indefinitely.
 - Both single (1v1) and double (2v2) must keep working.
+- Languages: Norwegian and English. All user-visible text goes through js/i18n.js (data-i18n in HTML, t() in JS); every new text must be added in both languages.
 
 ## Plan
 a. Small bug fixes (done)
