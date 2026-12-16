@@ -21,6 +21,11 @@ b. New data model: store all state in localStorage, results per match, back butt
 c. Expanded table: score per player per match, readable in landscape with horizontal scroll (done)
 d. Fixed rotation schedule (round-robin) instead of random retry loops, fair sit-outs (done)
 e. UI improvements, mobile first
+   e1. Add players: Enter adds, keyboard stays open, focus back in the field (done)
+   e2. Start page: css/base.css with colors, light/dark mode via menu button top right, segmented buttons, player list with delete and Clear list, count with allowed range, Start fixed at bottom, Continue card, remember last setup (done)
+   e3. Match page: courts as cards with large score fields and numeric keypad, header with round and match, clear who sits out, Back and Next fixed at bottom, Info and Leaderboard as panels, score field selected on tap (done)
+   e4. Leaderboard (Simple and Extended): new style, win/loss colors that work in dark mode. Fixed two known bugs: list overlapping the footer, and ending up below the match in landscape (done)
+   e5. Languages: Norwegian and English via js/i18n.js, choice in the menu, stored separately (done)
 f. PWA: installable on home screen, works offline. Also solves cache versioning of CSS/JS files via the service worker, so phones get new files after a change.
 g. Deploy (free, European if possible; currently Domeneshop)
 h. Analytics with Lodd (lodd.dev, cookieless)
