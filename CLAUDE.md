@@ -20,7 +20,7 @@ a. Small bug fixes (done)
 b. New data model: store all state in localStorage, results per match, back button, edit earlier matches (done)
 c. Expanded table: score per player per match, readable in landscape with horizontal scroll (done)
 d. Fixed rotation schedule (round-robin) instead of random retry loops, fair sit-outs (done)
-e. UI improvements, mobile first
+e. UI improvements, mobile first (done)
    e1. Add players: Enter adds, keyboard stays open, focus back in the field (done)
    e2. Start page: css/base.css with colors, light/dark mode via menu button top right, segmented buttons, player list with delete and Clear list, count with allowed range, Start fixed at bottom, Continue card, remember last setup (done)
    e3. Match page: courts as cards with large score fields and numeric keypad, header with round and match, clear who sits out, Back and Next fixed at bottom, Info and Leaderboard as panels, score field selected on tap (done)
