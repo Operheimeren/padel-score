@@ -171,6 +171,7 @@ function previousMatch() {
     saveState(state);
 
     document.getElementById("leaderboardFieldset").style.display = "none";
+    document.body.classList.remove("lb-open");
     document.getElementById("infoFieldset").style.display = "none";
 
     renderMatch(state.current);
@@ -225,6 +226,7 @@ function forwardMatch() {
     saveState(state);
 
     document.getElementById("leaderboardFieldset").style.display = "none";
+    document.body.classList.remove("lb-open");
     document.getElementById("infoFieldset").style.display = "none";
 
     renderMatch(state.current);
@@ -421,6 +423,7 @@ function nextMatch() {
 
         // Hide leaderboard and info
         leaderboard.style.display = "none";
+        document.body.classList.remove("lb-open");
         infoFieldset.style.display = "none";
 
         renderMatch(state.current);
@@ -471,11 +474,16 @@ function infoFieldset() {
 }
 
 function hideShowLeaderboard() {
+    // Full-screen leaderboard panel; the page behind does not scroll while it is open
     const leaderboard = document.getElementById("leaderboardFieldset");
-    if (leaderboard.style.display === "none") {
-        leaderboard.style.display = "block"; // Show the fieldset
-        leaderboard.style.display = "flex";
-    } else {
-        leaderboard.style.display = "none";  // Hide the fieldset
-    }
+    const open = leaderboard.style.display === "none";
+    leaderboard.style.display = open ? "flex" : "none";
+    document.body.classList.toggle("lb-open", open);
 }
+
+document.addEventListener("keydown", event => {
+    const leaderboard = document.getElementById("leaderboardFieldset");
+    if (event.key === "Escape" && leaderboard && leaderboard.style.display !== "none") {
+        hideShowLeaderboard();
+    }
+});

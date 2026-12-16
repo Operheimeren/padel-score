@@ -176,225 +176,201 @@ body {
     }
 }
 
-/* Leaderboard (restyled in step e4) */
-/* Wrapper for responsive table */
-.table-container {
-    width: 100%; /* Full width */
-    overflow-x: auto; /* Horizontal scroll if content overflows */
+/* Leaderboard: full-screen panel over the game page */
+.lb-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    flex-direction: column;
+    background: var(--bg);
+    padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+             calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Page behind the panel does not scroll */
+body.lb-open {
+    overflow: hidden;
+}
+
+.lb-head {
     display: flex;
-    justify-content: center;
-}
-
-/* Center the fieldset containing the leaderboard */
-#leaderboardFieldset {
-    display: flex;
-    justify-content: center;
-    width: 95%;
-    margin: 0 auto;
-    overflow-x: auto; /* Allows scrolling if content overflows */
-    border: none;
-}
-
-/* Style and center the leaderboard table */
-#leaderboard {
-    border-collapse: collapse;
-    max-width: 90%; /* Set max width to 90% to allow some margin */
-    width: 50%; /* Allow table to use the full width of its container */
-    text-align: center;
-    margin: 0 auto; /* Center the table */
-    overflow-x: auto; /* Add horizontal scrolling if needed on very small screens */
-}
-
-/* Optional: Add borders and padding to the table for better readability */
-#leaderboard th, #leaderboard td {
-    padding: 8px; /* Adds space inside the cells */
-    border: 1px solid #ddd; /* Adds borders around cells */
-}
-
-/* Optional: Style the table header */
-#leaderboard th {
-    background-color: rgb(162, 158, 158); /* Header background color #4f88d3 */
-    color: white; /* Header text color */
-}
-
-.leaderboard-grid {
-    left: 50%;
-    width: 400px;
-    margin-left: -210px;
-    height: auto;
-    position: absolute;
-    display: grid;
-    padding: 10px;
-    grid-template-columns: 30% 10% 10% 10% 20% 20%;
-    grid-template-rows: 30px;
-    grid-row-gap: 0; 
-    border: thin solid lightgrey;
-    border-radius: 3px;
-    box-shadow: 2px 3px 3px #888888;
-    /*animation: animatezoom 0.5s; */
-    background-color: whitesmoke;
-    color: black;
-    z-index: 4;
-}
- 
-.leaderboard-grid > div {
     align-items: center;
-    display: flex;
-    border: thin solid black;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto 12px;
 }
 
-.leaderboard-header {
-    background-color: rgb(162, 158, 158);
-    color: white; /* black is default */
-    font-weight: bold;
-    font-size: 1em; /* 1em tilsvarer 16px, men tilpasser skjerm */
-    display: flex; /* Use flexbox to center content */
-    justify-content: center; /* Horizontally center content */
-    align-items: center; /* Vertically center content */
+.lb-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
 }
 
-.leaderboard-header.sortable {
-    cursor: pointer;
-    text-decoration: underline;
+.table-container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
 }
 
-.leaderboard-header.sort-active {
-    background-color: rgb(90, 90, 90);
+.leaderboard-grid,
+.leaderboard-extended {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px;
 }
 
-.leaderboard-players {
-    font-weight: bold;
-    display: flex; /* Use flexbox to center content */
-    justify-content: center; /* Horizontally center content */
-    align-items: center; /* Vertically center content */
-}
-
-.leaderboard-info {
-    font-size: 0.9em;
-    display: flex; /* Use flexbox to center content */
-    justify-content: center; /* Horizontally center content */
-    align-items: center; /* Vertically center content */
-}
-
-@-webkit-keyframes animatezoom
-{
-    from {-webkit-transform: scale(0)}
-    to {-webkit-transform: scale(1)}
-}
- 
-@keyframes animatezoom
-{
-    from {transform: scale(0)}
-    to {transform: scale(1)}
-}
-/* Simple/Extended leaderboard switch */
+/* Simple / Extended switch, same look as the segmented controls on the start page */
 .leaderboard-toggle {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    padding: 4px;
+    margin-bottom: 12px;
+}
+
+.leaderboard-toggle button {
+    flex: 1;
+    min-height: 40px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
 }
 
 .leaderboard-toggle .toggle-active {
-    font-weight: bold;
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-/* Extended leaderboard: same placement and look as the simple one, but wider */
-.leaderboard-extended {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    width: max-content;
-    max-width: 95vw;
-    box-sizing: border-box;
-    padding: 10px;
-    border: thin solid lightgrey;
-    border-radius: 3px;
-    box-shadow: 2px 3px 3px #888888;
-    background-color: whitesmoke;
-    color: black;
-    z-index: 4;
+/* Shared table look */
+.simple-table,
+.extended-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
 }
 
-/* Only the table scrolls sideways, the name column stays in place */
+.simple-table th,
+.extended-table th {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.simple-table td,
+.extended-table td {
+    padding: 10px 6px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+}
+
+.simple-table tbody tr:last-child td,
+.extended-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Clickable column headers; the active one has an arrow */
+.simple-table th.sortable,
+.extended-table th.sortable {
+    cursor: pointer;
+    color: var(--primary-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.simple-table th.sort-active,
+.extended-table th.sort-active {
+    text-decoration: none;
+    font-weight: 700;
+}
+
+/* Simple view */
+.simple-table .rank-col {
+    width: 28px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.simple-table .player-col {
+    text-align: left;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.simple-table .num-col {
+    width: 44px;
+}
+
+.simple-table .sorted-col {
+    font-weight: 700;
+}
+
+/* Extended view: only the table scrolls sideways, the name column stays in place */
 .extended-scroll {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
 }
 
 .extended-table {
-    border-collapse: separate; /* keeps borders on the sticky column */
-    border-spacing: 0;
-    font-size: 0.95em;
+    width: auto;
+    min-width: 100%;
 }
 
-.extended-table th, .extended-table td {
-    border-right: 1px solid #ccc;
-    border-bottom: 1px solid #ccc;
-    padding: 6px 8px;
-    min-width: 2.2em;
-    text-align: center;
-    white-space: nowrap;
-}
-
-.extended-table th {
-    background-color: rgb(162, 158, 158);
-    color: white;
-    font-weight: bold;
-}
-
+.extended-table th,
 .extended-table td {
-    background-color: whitesmoke;
+    min-width: 36px;
+    padding: 8px 6px;
 }
 
-/* Name column fixed to the left while scrolling */
 .extended-table .player-col {
     position: sticky;
     left: 0;
     z-index: 1;
     text-align: left;
-    font-weight: bold;
-    border-left: 1px solid #ccc;
-    border-right: 2px solid #999;
+    font-weight: 600;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
 }
 
 .extended-table th.player-col {
     z-index: 2;
 }
 
-/* Win and loss per match */
 .extended-table td.win {
-    background-color: #c8e6c9;
-    color: #1b5e20;
+    background: var(--win);
 }
 
 .extended-table td.loss {
-    background-color: #ffcdd2;
-    color: #b71c1c;
+    background: var(--loss);
 }
 
-/* Totals at the end */
-.extended-table td.total-col {
-    font-weight: bold;
-    background-color: #e8e8e8;
+.extended-table .total-col {
+    font-weight: 700;
+    background: var(--surface-2);
 }
 
-.extended-table .sortable {
-    cursor: pointer;
-    text-decoration: underline;
+.extended-table th.total-col:not(.sortable) {
+    color: var(--text);
 }
 
-.extended-table th.sort-active {
-    background-color: rgb(90, 90, 90);
-}
-
-/* Phone turned sideways: use the full width and slightly larger text */
+/* Landscape phone: a little larger text */
 @media (orientation: landscape) and (max-height: 500px) {
-    .leaderboard-extended {
-        max-width: 98vw;
-    }
-
+    .simple-table,
     .extended-table {
-        font-size: 1em;
+        font-size: 17px;
     }
 }

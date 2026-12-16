@@ -38,14 +38,17 @@ function leaderboardView() {
 }
 
 function createViewToggle() {
-    // Buttons to switch between the simple and the extended leaderboard
+    // Segmented switch between the simple and the extended leaderboard
     const toggle = document.createElement('div');
-    toggle.className = 'leaderboard-toggle';
+    toggle.className = 'leaderboard-toggle segmented';
+    toggle.setAttribute('role', 'group');
     [['simple', 'Simple'], ['extended', 'Extended']].forEach(([view, label]) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = label;
-        button.className = view === leaderboardView() ? 'toggle-active' : '';
+        const active = view === leaderboardView();
+        button.className = active ? 'toggle-active' : '';
+        button.setAttribute('aria-pressed', String(active));
         button.addEventListener('click', () => {
             state.leaderboardView = view;
             saveState(state);
@@ -142,84 +145,56 @@ function showLeaderboard (gameObject) {
         return;
     }
 
-    // Opprettet variabel med navn div som skal inneholde grid
-    var div = document.createElement('div');
+    showSimpleLeaderboard(gameObject);
+}
 
-    // Oppretter ny class
-    div.setAttribute('class', 'leaderboard-grid');
+function showSimpleLeaderboard(sortedData) {
+    // One row per player: rank, name, games, wins, losses, average and score
+    const wrapper = document.createElement('div');
+    wrapper.className = 'leaderboard-grid';
+    wrapper.appendChild(createViewToggle());
 
-    //div.style()
+    const table = document.createElement('table');
+    table.className = 'simple-table';
 
-    // Legger div under main class
-    document.querySelector('.table-container').appendChild(div);
+    const headRow = document.createElement('tr');
+    const addHeader = (text, className) => {
+        const th = document.createElement('th');
+        th.textContent = text;
+        th.className = className;
+        headRow.appendChild(th);
+    };
+    addHeader('#', 'rank-col');
+    addHeader('Player', 'player-col');
+    addHeader('G', 'num-col');
+    addHeader('W', 'num-col');
+    addHeader('L', 'num-col');
+    headRow.appendChild(createSortableHeader('Avg.', 'average', 'th', 'num-col'));
+    headRow.appendChild(createSortableHeader('Score', 'score', 'th', 'num-col'));
+    const thead = document.createElement('thead');
+    thead.appendChild(headRow);
+    table.appendChild(thead);
 
-    // Simple/Extended switch as the first row of the grid
-    const toggle = createViewToggle();
-    toggle.style.gridColumn = '1 / -1';
-    div.appendChild(toggle);
+    const tbody = document.createElement('tbody');
+    Object.entries(sortedData).forEach(([name, data], i) => {
+        const row = document.createElement('tr');
+        const addCell = (value, className) => {
+            const td = document.createElement('td');
+            td.textContent = value;
+            td.className = className;
+            row.appendChild(td);
+        };
+        addCell(i + 1, 'rank-col');
+        addCell(name, 'player-col');
+        addCell(data.games, 'num-col');
+        addCell(data.win, 'num-col');
+        addCell(data.lost, 'num-col');
+        addCell(data.average, 'num-col' + (leaderboardSortKey === 'average' ? ' sorted-col' : ''));
+        addCell(data.score, 'num-col' + (leaderboardSortKey === 'score' ? ' sorted-col' : ''));
+        tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
 
-    // leaderboard header
-    var d = document.createElement('div');
-    d.setAttribute('class', 'leaderboard-header');
-    d.innerHTML = "Player";
-    div.appendChild(d); // append d to div class
-
-    var d = document.createElement('div');
-    d.setAttribute('class', 'leaderboard-header');
-    d.innerHTML = "G";
-    div.appendChild(d); // append d to div class
-
-    var d = document.createElement('div');
-    d.setAttribute('class', 'leaderboard-header');
-    d.innerHTML = "W";
-    div.appendChild(d); // append d to div class
-
-    var d = document.createElement('div');
-    d.setAttribute('class', 'leaderboard-header');
-    d.innerHTML = "L";
-    div.appendChild(d); // append d to div class
-
-    div.appendChild(createSortableHeader("Avg.", 'average'));
-    div.appendChild(createSortableHeader("Score", 'score'));
-
-    for (let i=0; i<Object.keys(gameObject).length; i++) {
-
-        const playerName = Object.keys(gameObject)[i] // Get the player name (key)
-        const playerData = gameObject[playerName]
-
-        var d = document.createElement('div');
-        d.setAttribute('class', 'leaderboard-players');
-        d.textContent = playerName;
-        div.appendChild(d); // append d to div class
-
-        // Get all keys from gameObject
-        const keys = Object.keys(gameObject);
-        console.log("Lenght: ", Object.keys(gameObject).length)
-
-        var d = document.createElement('div');
-        d.setAttribute('class', 'leaderboard-info');
-        d.innerHTML = `${playerData.games}`;
-        div.appendChild(d); // append d to div class
-
-        var d = document.createElement('div');
-        d.setAttribute('class', 'leaderboard-info');
-        d.innerHTML = `${playerData.win}`
-        div.appendChild(d); // append d to div class
-
-        var d = document.createElement('div');
-        d.setAttribute('class', 'leaderboard-info');
-        d.innerHTML = `${playerData.lost}`
-        div.appendChild(d); // append d to div class
-
-        var d = document.createElement('div');
-        d.setAttribute('class', 'leaderboard-info');
-        d.innerHTML = `${playerData.average}`
-        div.appendChild(d); // append d to div class
-
-        var d = document.createElement('div');
-        d.setAttribute('class', 'leaderboard-info');
-        d.innerHTML = `${playerData.score}`
-        div.appendChild(d); // append d to div class
-    
-    }
+    wrapper.appendChild(table);
+    document.querySelector('.table-container').appendChild(wrapper);
 }
