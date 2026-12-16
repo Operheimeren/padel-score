@@ -6,6 +6,10 @@
         <meta name="description" content="Stay updated with real-time match scores and leaderboards in our Padel app! View all matches, track player performance, and see who's leading the pack. Join the competition now!">
         <link rel="icon" href="pics/logo_circular.png" type="image/png">
         <link rel="apple-touch-icon" href="pics/logo.png">
+        <meta name="color-scheme" content="light dark">
+        <meta name="theme-color" content="#4477ba">
+        <script src="js/settings.js"></script>
+        <link rel="stylesheet" href="css/base.css">
         <link rel="stylesheet" href="css/stylesGame.css">
         <script type="application/ld+json">
             {
@@ -44,64 +48,39 @@
         <title>Game</title>
     </head>
     <body>
-        <head>
-            <div class="title-container">
-                <a href="https://padelscore.app">
-                    <img src="pics/logo.png" alt="Padelscore Logo" class="logo">
+        <header class="app-header">
+            <div class="header-inner">
+                <a href="index.html" class="brand">
+                    <img src="pics/logo_transparent.png" alt="Padelscore Logo" class="logo">
+                    <h1 id="maintitle">PadelScore</h1>
                 </a>
-                <h1 id="maintitle">PadelScore</h1>
-                <h2 style="display: none;">Keep track of the match score</h2>
+                <button type="button" id="menuButton" class="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="appMenu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <div id="appMenu" class="menu-panel" hidden>
+                    <fieldset class="field">
+                        <legend class="field-label">Appearance</legend>
+                        <div class="segmented">
+                            <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+                            <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+                        </div>
+                    </fieldset>
+                </div>
             </div>
-        </head>
-        <main>
-            <h3 id="court1">Court 1</h3>
-            <div class="center-wrapper">
-                <fieldset id="game">
-                    <div class="leftSide">
-                        <p id="player1"></p>
-                        <p id="player2"></p>
-                        <input type="number" id="scoreInput1" min="1" max="24" placeholder="Score" oninput="updateScoreCourt1()">
-                    </div>
-
-                     <!-- Divider line -->
-                    <div class="divider"></div>
-
-                    <div class="rightSide">
-                        <p id="player3"></p>
-                        <p id="player4"></p>
-                        <input type="number" id="scoreInput2" min="1" max="24" placeholder="Score" oninput="updateScoreCourt1()">
-                    </div>
-                </fieldset>
+            <h2 style="display: none;">Keep track of the match score</h2>
+        </header>
+        <main class="page">
+            <div class="match-head">
+                <div>
+                    <h2 id="matchTitle" class="match-title">Match</h2>
+                    <p id="roundInfo" class="muted round-info"></p>
+                </div>
+                <div class="match-tools">
+                    <button id="infoButton" class="btn btn-secondary btn-small" onclick="infoFieldset()">Info</button>
+                    <button id="leaderboardButton" class="btn btn-secondary btn-small" onclick="hideShowLeaderboard()" disabled>Leaderboard</button>
+                </div>
             </div>
-            <h3 id="court2" style="display: none;">Court 2</h3>
-            <div class="center-wrapper">
-                <fieldset id="game2" style="display: none;">
-                    <div class="leftSide">
-                        <p id="player5"></p>
-                        <p id="player6"></p>
-                        <input type="number" id="scoreInput3" min="1" max="24" placeholder="Score" oninput="updateScoreCourt2()">
-                    </div>
-
-                     <!-- Divider line -->
-                     <div class="divider"></div>                    
-
-                    <div class="rightSide">
-                        <p id="player7"></p>
-                        <p id="player8"></p>
-                        <input type="number" id="scoreInput4" min="1" max="24" placeholder="Score" oninput="updateScoreCourt2()">
-                    </div>  
-                     <!-- <button onclick="updateScoreCourt2()">Submit</button> -->
-                </fieldset> 
-            </div>
-            <div id="errorMessage" style="color: red; display: none;"></div>
-            <p id="sittingOut"></p>
-            <div class="button-container">
-                <button id="backButton" onclick="previousMatch()">Back</button>
-                <button id="infoButton" onclick="infoFieldset()">Info</button> 
-                <button id="leaderboardButton" onclick="hideShowLeaderboard()"disabled>Leaderboard</button> 
-                <button id="nextMatchButton" onclick="nextMatch()" disabled>Next match</button> 
-            </div>
-            <fieldset id="infoFieldset" style="display: none;">
+            <fieldset id="infoFieldset" class="card info-card" style="display: none;">
                 <div id="info"></div>
             </fieldset>
             <fieldset id="leaderboardFieldset" style="display: none;">
@@ -113,12 +92,48 @@
                     </table>
                 </div>
             </fieldset>
+            <section class="card court-card">
+                <h3 id="court1" class="court-title">Court 1</h3>
+                <fieldset id="game" class="court">
+                    <div class="leftSide team">
+                        <p id="player1" class="player"></p>
+                        <p id="player2" class="player"></p>
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" id="scoreInput1" class="score-input" placeholder="0" aria-label="Score team 1, court 1" oninput="updateScoreCourt1()">
+                    </div>
+                    <div class="divider" aria-hidden="true">&ndash;</div>
+                    <div class="rightSide team">
+                        <p id="player3" class="player"></p>
+                        <p id="player4" class="player"></p>
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" id="scoreInput2" class="score-input" placeholder="0" aria-label="Score team 2, court 1" oninput="updateScoreCourt1()">
+                    </div>
+                </fieldset>
+            </section>
+            <section id="courtCard2" class="card court-card" hidden>
+                <h3 id="court2" class="court-title">Court 2</h3>
+                <fieldset id="game2" class="court">
+                    <div class="leftSide team">
+                        <p id="player5" class="player"></p>
+                        <p id="player6" class="player"></p>
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" id="scoreInput3" class="score-input" placeholder="0" aria-label="Score team 1, court 2" oninput="updateScoreCourt2()">
+                    </div>
+                    <div class="divider" aria-hidden="true">&ndash;</div>
+                    <div class="rightSide team">
+                        <p id="player7" class="player"></p>
+                        <p id="player8" class="player"></p>
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" id="scoreInput4" class="score-input" placeholder="0" aria-label="Score team 2, court 2" oninput="updateScoreCourt2()">
+                    </div>
+                </fieldset>
+            </section>
+            <p id="sittingOut" class="sitting-out"></p>
+            <div id="errorMessage" class="alert" role="alert" style="display: none;"></div>
         </main>
-            <div id="container">
-                <div class="bottom-container">
-                    <p>&copy; 2025 PadelScore.app. <br> All rights reserved.</p>
-                </div>
-            </div>
+        <footer class="bottom-container">
+            <p>&copy; <span class="current-year">2025</span> PadelScore.app. All rights reserved.</p>
+        </footer>
+        <div class="button-container action-bar">
+            <button id="backButton" class="btn btn-secondary" onclick="previousMatch()">Back</button>
+            <button id="nextMatchButton" class="btn btn-primary" onclick="nextMatch()" disabled>Next match</button>
+        </div>
         <script src="js/state.js"></script>
         <script src="js/schedule.js"></script>
         <script src="js/gamescript.js"></script>

@@ -36,6 +36,12 @@ window.addEventListener('load', function() {
         saveState(state);
     }
 
+    // Tapping a score field selects its value, so it is easy to type over
+    ["scoreInput1", "scoreInput2", "scoreInput3", "scoreInput4"].forEach(id => {
+        const input = document.getElementById(id);
+        input.addEventListener("focus", () => setTimeout(() => input.select(), 0));
+    });
+
     renderMatch(state.current);
     refreshLeaderboard();
     setupBackNavigation();
@@ -100,8 +106,8 @@ function renderMatch(index) {
         });
     });
 
-    document.getElementById("court2").style.display = twoCourts ? "block" : "none";
-    document.getElementById("game2").style.display = twoCourts ? "flex" : "none";
+    document.getElementById("courtCard2").hidden = !twoCourts;
+    updateMatchHead(index);
 
     if (match.sittingOut.length > 0) {
         setSittingOut(match.sittingOut);
@@ -111,6 +117,15 @@ function renderMatch(index) {
 
     clearError();
     updateNextButton();
+}
+
+function updateMatchHead(index) {
+    // "Match 5" and, when known, "Round 2 · match 3 of 10"
+    document.getElementById("matchTitle").textContent = "Match " + (index + 1);
+    const round = state.matches[index].round;
+    document.getElementById("roundInfo").textContent = round && round.round
+        ? "Round " + round.round + " \u00b7 match " + round.game + " of " + round.total
+        : "";
 }
 
 function readCourtScores() {
@@ -450,7 +465,6 @@ function infoFieldset() {
 
     if (infoFieldset.style.display === "none") {
         infoFieldset.style.display = "block"; // Show the fieldset
-        infoFieldset.style.display = "flex";
     } else {
         infoFieldset.style.display = "none";  // Hide the fieldset
     }

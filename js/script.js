@@ -222,9 +222,6 @@ function startNewTournament() {
     showResumeChoice();
 }
 
-// Footer year
-document.querySelectorAll(".current-year").forEach(el => { el.textContent = new Date().getFullYear(); });
-
 loadLastPlayers();
 updatePlayerList();
 showResumeChoice();

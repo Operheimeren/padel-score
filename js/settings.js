@@ -60,4 +60,12 @@ function setupMenu() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', setupMenu);
+function showCurrentYear() {
+    // Footer year
+    document.querySelectorAll('.current-year').forEach(el => { el.textContent = new Date().getFullYear(); });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    setupMenu();
+    showCurrentYear();
+});
