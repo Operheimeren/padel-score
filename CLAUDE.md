@@ -27,7 +27,7 @@ e. UI improvements, mobile first (done)
    e4. Leaderboard (Simple and Extended): new style, win/loss colors that work in dark mode. Fixed two known bugs: list overlapping the footer, and ending up below the match in landscape (done)
    e5. Languages: Norwegian and English via js/i18n.js, choice in the menu, stored separately (done)
 f. PWA: installable on home screen, works offline. Also solves cache versioning of CSS/JS files via the service worker, so phones get new files after a change.
-g. Deploy (free, European if possible; currently Domeneshop)
+g. Deploy (free, European if possible; currently GitHub Pages, domain likely registered at Domeneshop)
 h. Analytics with Lodd (lodd.dev, cookieless)
 
 ## Later

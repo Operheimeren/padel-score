@@ -89,6 +89,8 @@ body {
     color: var(--header-text);
     padding: 6px 8px 6px 14px;
     padding-top: calc(6px + env(safe-area-inset-top));
+    padding-left: calc(14px + env(safe-area-inset-left));
+    padding-right: calc(8px + env(safe-area-inset-right));
 }
 
 .header-inner {
@@ -164,6 +166,8 @@ body {
     max-width: var(--page-width);
     margin: 0 auto;
     padding: 16px;
+    padding-left: calc(16px + env(safe-area-inset-left));
+    padding-right: calc(16px + env(safe-area-inset-right));
 }
 
 .card {

@@ -69,3 +69,10 @@ document.addEventListener('DOMContentLoaded', () => {
     setupMenu();
     showCurrentYear();
 });
+
+// Register the service worker for offline support (see sw.js)
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((e) => console.error('Service worker registration failed:', e));
+    });
+}

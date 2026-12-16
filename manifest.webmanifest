@@ -1,0 +1,14 @@
+{
+    "name": "Padelscore",
+    "short_name": "Padelscore",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "theme_color": "#4477ba",
+    "background_color": "#4477ba",
+    "icons": [
+        { "src": "pics/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "pics/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "pics/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}
