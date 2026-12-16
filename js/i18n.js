@@ -32,6 +32,7 @@ const TEXTS = {
         'start.button': 'Start',
 
         // Game page
+        'game.pageTitle': 'Game',
         'game.heading': 'Keep track of the match score',
         'game.info': 'Info',
         'game.leaderboard': 'Leaderboard',
@@ -107,6 +108,7 @@ const TEXTS = {
         'start.button': 'Start',
 
         // Game page
+        'game.pageTitle': 'Kamp',
         'game.heading': 'Hold oversikt over stillingen',
         'game.info': 'Info',
         'game.leaderboard': 'Resultatliste',
