@@ -42,7 +42,7 @@ function createViewToggle() {
     const toggle = document.createElement('div');
     toggle.className = 'leaderboard-toggle segmented';
     toggle.setAttribute('role', 'group');
-    [['simple', 'Simple'], ['extended', 'Extended']].forEach(([view, label]) => {
+    [['simple', t('lb.simple')], ['extended', t('lb.extended')]].forEach(([view, label]) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = label;
@@ -90,11 +90,11 @@ function showExtendedLeaderboard(sortedData) {
         headRow.appendChild(th);
         return th;
     };
-    addHeader('Player').className = 'player-col';
+    addHeader(t('lb.player')).className = 'player-col';
     matches.forEach((match, i) => addHeader(String(i + 1)));
-    headRow.appendChild(createSortableHeader('Score', 'score', 'th', 'total-col'));
-    headRow.appendChild(createSortableHeader('Avg.', 'average', 'th', 'total-col'));
-    addHeader('W').className = 'total-col';
+    headRow.appendChild(createSortableHeader(t('lb.score'), 'score', 'th', 'total-col'));
+    headRow.appendChild(createSortableHeader(t('lb.avg'), 'average', 'th', 'total-col'));
+    addHeader(t('lb.wins')).className = 'total-col';
     const thead = document.createElement('thead');
     thead.appendChild(headRow);
     table.appendChild(thead);
@@ -165,12 +165,12 @@ function showSimpleLeaderboard(sortedData) {
         headRow.appendChild(th);
     };
     addHeader('#', 'rank-col');
-    addHeader('Player', 'player-col');
-    addHeader('G', 'num-col');
-    addHeader('W', 'num-col');
-    addHeader('L', 'num-col');
-    headRow.appendChild(createSortableHeader('Avg.', 'average', 'th', 'num-col'));
-    headRow.appendChild(createSortableHeader('Score', 'score', 'th', 'num-col'));
+    addHeader(t('lb.player'), 'player-col');
+    addHeader(t('lb.games'), 'num-col');
+    addHeader(t('lb.wins'), 'num-col');
+    addHeader(t('lb.losses'), 'num-col');
+    headRow.appendChild(createSortableHeader(t('lb.avg'), 'average', 'th', 'num-col'));
+    headRow.appendChild(createSortableHeader(t('lb.score'), 'score', 'th', 'num-col'));
     const thead = document.createElement('thead');
     thead.appendChild(headRow);
     table.appendChild(thead);

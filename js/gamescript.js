@@ -8,7 +8,7 @@ if (!state) {
 }
 if (!isValidState(state)) {
     // Broken or unknown stored data: offer to start over instead of crashing
-    if (confirm("The saved tournament can't be continued. Start a new one?")) clearState();
+    if (confirm(t('game.confirmInvalid'))) clearState();
     window.location.replace("index.html");
     throw new Error("Invalid tournament state");
 }
@@ -121,10 +121,10 @@ function renderMatch(index) {
 
 function updateMatchHead(index) {
     // "Match 5" and, when known, "Round 2 · match 3 of 10"
-    document.getElementById("matchTitle").textContent = "Match " + (index + 1);
+    document.getElementById("matchTitle").textContent = t('game.matchTitle', { n: index + 1 });
     const round = state.matches[index].round;
     document.getElementById("roundInfo").textContent = round && round.round
-        ? "Round " + round.round + " \u00b7 match " + round.game + " of " + round.total
+        ? t('game.roundInfo', { round: round.round, game: round.game, total: round.total })
         : "";
 }
 
@@ -280,7 +280,7 @@ function setSittingOut(names) {
     // Show the players sitting out, inserting names as text (not HTML)
     const sittingOut = document.getElementById("sittingOut");
     const label = document.createElement("strong");
-    label.textContent = "Sitting out:";
+    label.textContent = t('game.sittingOut');
     sittingOut.replaceChildren(label, document.createTextNode(" " + names.join(', ')));
 }
 
@@ -298,8 +298,7 @@ function updateScoreCourt1() {
     const gameScoreCourt1 = [];
 
     if (value1 > gamePoints || value2 > gamePoints || value1 < 0 || value2 < 0) {
-        const error = 'Max score is ' + gamePoints + '. Please enter a valid score.';
-        showError(error); // Display error message
+        showError(() => t('game.maxScore', { points: gamePoints }));
         nextMatchButton.disabled = true; // disable nextMatchButton
     } else {
         clearError();
@@ -353,8 +352,7 @@ function updateScoreCourt2() {
     const gameScoreCourt2 = [];
 
     if (value3 > gamePoints || value4 > gamePoints || value3 < 0 || value4 < 0) {
-        const error = 'Max score is ' + gamePoints + '. Please enter a valid score.';
-        showError(error); // Display error message
+        showError(() => t('game.maxScore', { points: gamePoints }));
         nextMatchButton.disabled = true; // disable nextMatchButton
     } else {
         clearError();
@@ -403,8 +401,7 @@ function nextMatch() {
     const court2Valid = gameSummary[3] !== '2' || isValidCourtScore(scoreInput3, scoreInput4);
 
     if (!court1Valid || !court2Valid) {
-        const error = "Please enter the final score. The scores must add up to " + gamePoints + ".";
-        showError(error); // Display error message
+        showError(() => t('game.finalScore', { points: gamePoints }));
 
     } else {
         clearError(); // Erease error message
@@ -431,15 +428,20 @@ function nextMatch() {
     }; 
 } 
 
-function showError(message) {
+// Function giving the error shown now, so it can be redrawn in another language
+let errorText = null;
+
+function showError(text) {
+    errorText = text;
     let errorMessageElement = document.getElementById("errorMessage");
-    errorMessageElement.textContent = message;
+    errorMessageElement.textContent = text();
     hasError = true;
     errorMessageElement.style.display = "block"; // Display the error message
     errorMessageElement.style.display = "flex";
 }
 
 function clearError() {
+    errorText = null;
     let errorMessageElement = document.getElementById("errorMessage");
     errorMessageElement.textContent = "";
     errorMessageElement.style.display = "none"; // Hide the error message
@@ -447,24 +449,28 @@ function clearError() {
     document.querySelector("button[onclick='nextMatch()']").disabled = false; // Enable the "Next match" button
 }
 
-function infoFieldset() {
+function renderInfo() {
     let infoElement = document.getElementById("info");
-    let infoFieldset = document.getElementById("infoFieldset");
     // Round position of the match being viewed (not stored for older tournaments)
     const round = state.matches[state.current].round;
     var noRounds = "";
     if (round && round.round) {
-        noRounds = "<strong>Round:</strong> " + round.round + "<br>" +
-                   "<strong>Match in round:</strong> " + round.game + '/' + round.total;
+        noRounds = "<strong>" + t('info.round') + "</strong> " + round.round + "<br>" +
+                   "<strong>" + t('info.matchInRound') + "</strong> " + round.game + '/' + round.total;
     } else if (round) {
-        noRounds = "<strong>No. of rounds: </strong>" + round.game + '/' + round.total;
+        noRounds = "<strong>" + t('info.noRounds') + "</strong> " + round.game + '/' + round.total;
     }
     var courtType = gameSummary[2] === 'double' ? "Double" : "Single";
 
-    infoElement.innerHTML = "<strong>Type:</strong> " + "Americano" + "<br>" +
-                            "<strong>Type of court(s):</strong> " + courtType + "<br>" + 
-                            "<strong>No. of players:</strong> " + players.length + "<br>" + 
+    infoElement.innerHTML = "<strong>" + t('info.type') + "</strong> " + "Americano" + "<br>" +
+                            "<strong>" + t('info.courtType') + "</strong> " + courtType + "<br>" +
+                            "<strong>" + t('info.players') + "</strong> " + players.length + "<br>" +
                             noRounds + "<br>"
+}
+
+function infoFieldset() {
+    let infoFieldset = document.getElementById("infoFieldset");
+    renderInfo();
 
     if (infoFieldset.style.display === "none") {
         infoFieldset.style.display = "block"; // Show the fieldset
@@ -480,6 +486,16 @@ function hideShowLeaderboard() {
     leaderboard.style.display = open ? "flex" : "none";
     document.body.classList.toggle("lb-open", open);
 }
+
+// Redraw generated text when the language is changed in the menu
+document.addEventListener('padelscore:languagechange', () => {
+    updateMatchHead(state.current);
+    const sittingOut = state.matches[state.current].sittingOut;
+    if (sittingOut.length > 0) setSittingOut(sittingOut);
+    if (document.getElementById("infoFieldset").style.display !== "none") renderInfo();
+    refreshLeaderboard();
+    if (errorText) document.getElementById("errorMessage").textContent = errorText();
+});
 
 document.addEventListener("keydown", event => {
     const leaderboard = document.getElementById("leaderboardFieldset");

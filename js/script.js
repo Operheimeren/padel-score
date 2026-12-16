@@ -35,7 +35,7 @@ function addPlayers() {
         // Do not allow duplicate names (case-insensitive)
         const isDuplicate = playerNames.some(name => name.toLowerCase() === formattedName.toLowerCase());
         if (isDuplicate) {
-            showError("This name is already added. Please use a different name.");
+            showError(() => t('players.duplicate'));
             return;
         }
         clearError();
@@ -88,7 +88,7 @@ function updatePlayerList() {
         deleteButton.type = "button";
         deleteButton.className = "remove-player";
         deleteButton.textContent = "\u00d7";
-        deleteButton.setAttribute("aria-label", "Remove " + name);
+        deleteButton.setAttribute("aria-label", t('players.remove', { name: name }));
         deleteButton.onclick = function() {
             deletePlayer(index);
         };
@@ -106,7 +106,7 @@ function updatePlayerCount() {
     const limits = Schedule.playerLimits(gameInfo());
     const count = document.getElementById("number-of-players");
     const n = playerNames.length;
-    count.textContent = n + (n === 1 ? " player" : " players") + " (" + limits.min + "\u2013" + limits.max + ")";
+    count.textContent = t(n === 1 ? 'players.countOne' : 'players.countMany', { n: n, min: limits.min, max: limits.max });
     // Red only when there are too many; too few is normal while players are being added
     count.classList.toggle("out-of-range", n > limits.max);
 }
@@ -121,7 +121,7 @@ function deletePlayer(index) {
 
 function clearPlayers() {
     // Start blank: no players, default setup, and forget the last used setup
-    if (!confirm("Clear the player list and start blank?")) return;
+    if (!confirm(t('players.confirmClear'))) return;
     playerNames.length = 0;
     clearLastSetup();
     applySetup(DEFAULT_SETUP);
@@ -165,11 +165,13 @@ function startGame() {
 
     // Allowed number of players comes from the rotation schedule
     const limits = Schedule.playerLimits(setup);
-    const courtText = setup.courts == 1 ? "one court" : "two courts";
     if (players.length < limits.min || players.length > limits.max) {
-        var error = "A " + setup.type + " game with " + courtText + "<br>needs " +
-                    limits.min + " to " + limits.max + " players.";
-        showError(error); // Display error message
+        showError(() => t('start.playerRange', {
+            type: setup.type,
+            courts: t(setup.courts == 1 ? 'start.oneCourt' : 'start.twoCourts'),
+            min: limits.min,
+            max: limits.max
+        }));
 
     } else {
         // This will go if no error messages
@@ -182,13 +184,18 @@ function startGame() {
     //gameInfo();
 }
 
-function showError(message) {
+// Function giving the error shown now, so it can be redrawn in another language
+let errorText = null;
+
+function showError(text) {
+    errorText = text;
     let errorMessageElement = document.getElementById("errorMessage");
-    errorMessageElement.innerHTML = message;
+    errorMessageElement.innerHTML = text();
     errorMessageElement.style.display = "block"; // Display the error message
 }
 
 function clearError() {
+    errorText = null;
     let errorMessageElement = document.getElementById("errorMessage");
     errorMessageElement.innerHTML = "";
     errorMessageElement.style.display = "none"; // Hide the error message
@@ -202,8 +209,7 @@ function showResumeChoice() {
     if (state) {
         const matchNo = (state.current || 0) + 1;
         document.getElementById("resumeInfo").textContent =
-            "You have a tournament in progress (match " + matchNo + ", " +
-            state.players.length + " players). Your results are saved.";
+            t('resume.info', { match: matchNo, players: state.players.length });
         resume.style.display = "block";
         setupForm.style.display = "none";
     } else {
@@ -217,7 +223,7 @@ function resumeTournament() {
 }
 
 function startNewTournament() {
-    if (!confirm("Start a new tournament? The current tournament will be deleted.")) return;
+    if (!confirm(t('resume.confirmNew'))) return;
     clearState();
     showResumeChoice();
 }
@@ -225,3 +231,10 @@ function startNewTournament() {
 loadLastPlayers();
 updatePlayerList();
 showResumeChoice();
+
+// Redraw generated text when the language is changed in the menu
+document.addEventListener('padelscore:languagechange', () => {
+    updatePlayerList();
+    showResumeChoice();
+    if (errorText) document.getElementById("errorMessage").innerHTML = errorText();
+});

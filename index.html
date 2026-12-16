@@ -9,6 +9,7 @@
         <meta name="color-scheme" content="light dark">
         <meta name="theme-color" content="#4477ba">
         <script src="js/settings.js"></script>
+        <script src="js/i18n.js"></script>
         <link rel="stylesheet" href="css/base.css">
         <link rel="stylesheet" href="css/styles.css">
         <script type="application/ld+json">
@@ -54,41 +55,48 @@
                     <img src="pics/logo_transparent.png" alt="Padelscore Logo" class="logo">
                     <h1 id="maintitle">PadelScore</h1>
                 </a>
-                <button type="button" id="menuButton" class="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="appMenu">
+                <button type="button" id="menuButton" class="menu-button" aria-label="Menu" data-i18n-aria-label="menu.label" aria-expanded="false" aria-controls="appMenu">
                     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
                 <div id="appMenu" class="menu-panel" hidden>
                     <fieldset class="field">
-                        <legend class="field-label">Appearance</legend>
+                        <legend class="field-label" data-i18n="menu.appearance">Appearance</legend>
                         <div class="segmented">
-                            <label><input type="radio" name="theme" value="light"><span>Light</span></label>
-                            <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+                            <label><input type="radio" name="theme" value="light"><span data-i18n="menu.light">Light</span></label>
+                            <label><input type="radio" name="theme" value="dark"><span data-i18n="menu.dark">Dark</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="field">
+                        <legend class="field-label" data-i18n="menu.language">Language</legend>
+                        <div class="segmented">
+                            <label><input type="radio" name="language" value="nb"><span lang="nb">Norsk</span></label>
+                            <label><input type="radio" name="language" value="en"><span lang="en">English</span></label>
                         </div>
                     </fieldset>
                 </div>
             </div>
-            <h2 style="display: none;">Select game setup for you padel match</h2>
+            <h2 style="display: none;" data-i18n="start.heading">Select game setup for your padel match</h2>
         </header>
         <main class="page">
             <section id="resumeContainer" class="card" style="display: none;">
-                <h2 class="card-title">Tournament in progress</h2>
-                <p id="resumeInfo" class="muted">You have a tournament in progress.</p>
+                <h2 class="card-title" data-i18n="resume.title">Tournament in progress</h2>
+                <p id="resumeInfo" class="muted"></p>
                 <div class="button-row">
-                    <button type="button" id="newTournamentButton" class="btn btn-secondary" onclick="startNewTournament()">Start new</button>
-                    <button type="button" id="resumeButton" class="btn btn-primary" onclick="resumeTournament()">Continue</button>
+                    <button type="button" id="newTournamentButton" class="btn btn-secondary" onclick="startNewTournament()" data-i18n="resume.startNew">Start new</button>
+                    <button type="button" id="resumeButton" class="btn btn-primary" onclick="resumeTournament()" data-i18n="resume.continue">Continue</button>
                 </div>
             </section>
             <div id="setupContainer">
                 <section class="card">
-                    <h2 class="card-title">Game setup</h2>
+                    <h2 class="card-title" data-i18n="setup.title">Game setup</h2>
                     <fieldset id="type-of-game" class="field">
-                        <legend class="field-label">Type of game</legend>
+                        <legend class="field-label" data-i18n="setup.gameType">Type of game</legend>
                         <div class="segmented">
                             <label><input type="radio" value="americano" name="game" checked><span>Americano</span></label>
                         </div>
                     </fieldset>
                     <fieldset id="number-of-points" class="field">
-                        <legend class="field-label">Number of points</legend>
+                        <legend class="field-label" data-i18n="setup.points">Number of points</legend>
                         <div class="segmented">
                             <label><input type="radio" name="points" value="13"><span>13</span></label>
                             <label><input type="radio" name="points" value="15"><span>15</span></label>
@@ -99,14 +107,14 @@
                         </div>
                     </fieldset>
                     <fieldset id="type-of-court" class="field">
-                        <legend class="field-label">Type of court(s)</legend>
+                        <legend class="field-label" data-i18n="setup.courtType">Type of court(s)</legend>
                         <div class="segmented">
                             <label><input type="radio" name="court-type" value="single"><span>Single</span></label>
                             <label><input type="radio" name="court-type" value="double" checked><span>Double</span></label>
                         </div>
                     </fieldset>
                     <fieldset id="number-of-courts" class="field">
-                        <legend class="field-label">Number of court(s)</legend>
+                        <legend class="field-label" data-i18n="setup.courts">Number of court(s)</legend>
                         <div class="segmented">
                             <label><input type="radio" name="courts" value="1" checked><span>1</span></label>
                             <label><input type="radio" name="courts" value="2"><span>2</span></label>
@@ -116,27 +124,27 @@
                 <section id="players" class="card">
                     <div class="card-head">
                         <div>
-                            <h2 class="card-title">Players</h2>
+                            <h2 class="card-title" data-i18n="players.title">Players</h2>
                             <p id="number-of-players" class="count"></p>
                         </div>
-                        <button type="button" id="clearPlayersButton" class="btn btn-small btn-outline-danger" onclick="clearPlayers()" style="display: none;">Clear list</button>
+                        <button type="button" id="clearPlayersButton" class="btn btn-small btn-outline-danger" onclick="clearPlayers()" data-i18n="players.clear" style="display: none;">Clear list</button>
                     </div>
                     <form id="addPlayerForm" class="add-row">
-                        <label for="newPlayer" class="visually-hidden">Add player:</label>
-                        <input type="text" id="newPlayer" class="text-input" placeholder="Player name" required
+                        <label for="newPlayer" class="visually-hidden" data-i18n="players.addLabel">Add player:</label>
+                        <input type="text" id="newPlayer" class="text-input" placeholder="Player name" data-i18n-placeholder="players.placeholder" required
                                autocomplete="off" autocapitalize="words" enterkeyhint="enter">
-                        <button type="submit" id="addButton" class="btn btn-primary">Add</button>
+                        <button type="submit" id="addButton" class="btn btn-primary" data-i18n="players.add">Add</button>
                     </form>
                     <ul id="playerList" class="player-list"></ul>
                 </section>
                 <div id="errorMessage" class="alert" role="alert" style="display: none;"></div>
                 <div id="startButton-container" class="action-bar">
-                    <button id="startButton" class="btn btn-primary btn-large" onclick="startGame()">Start</button>
+                    <button id="startButton" class="btn btn-primary btn-large" onclick="startGame()" data-i18n="start.button">Start</button>
                 </div>
             </div>
         </main>
         <footer class="bottom-container">
-            <p>&copy; <span class="current-year">2025</span> PadelScore.app. All rights reserved.</p>
+            <p>&copy; <span class="current-year">2025</span> PadelScore.app. <span data-i18n="footer.rights">All rights reserved.</span></p>
         </footer>
         <script src="js/state.js"></script>
         <script src="js/schedule.js"></script>
