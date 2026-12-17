@@ -10,6 +10,9 @@ const TEXTS = {
         'menu.light': 'Light',
         'menu.dark': 'Dark',
         'menu.language': 'Language',
+        'menu.install': 'Add to home screen',
+        'menu.installIos': 'In Safari, tap Share, then Add to Home Screen.',
+        'menu.installAndroid': 'In Chrome, tap the menu (⋮), then Add to Home screen or Install app.',
 
         // Shared
         'footer.rights': 'All rights reserved.',
@@ -86,6 +89,9 @@ const TEXTS = {
         'menu.light': 'Lys',
         'menu.dark': 'Mørk',
         'menu.language': 'Språk',
+        'menu.install': 'Legg til på hjemskjerm',
+        'menu.installIos': 'I Safari: trykk Del, deretter Legg til på Hjem-skjerm.',
+        'menu.installAndroid': 'I Chrome: trykk menyen (⋮), deretter Legg til på startskjermen eller Installer app.',
 
         // Shared
         'footer.rights': 'Alle rettigheter forbeholdt.',

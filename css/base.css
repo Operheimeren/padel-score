@@ -306,6 +306,20 @@ body {
     color: var(--muted);
 }
 
+/* "Add to home screen" help in the menu */
+.install-help summary {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.install-help p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
 .segmented {
     display: flex;
     gap: 3px;

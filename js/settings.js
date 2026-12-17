@@ -50,6 +50,11 @@ function setupMenu() {
         if (event.key === 'Escape') setOpen(false);
     });
 
+    // "Add to home screen" help is not needed when already running from the home screen
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const installHelp = document.getElementById('installHelp');
+    if (installHelp && standalone) installHelp.remove();
+
     const current = document.documentElement.dataset.theme;
     panel.querySelectorAll('input[name="theme"]').forEach(input => {
         input.checked = input.value === current;
