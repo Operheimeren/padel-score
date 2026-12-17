@@ -28,8 +28,16 @@ e. UI improvements, mobile first (done)
    e4. Leaderboard (Simple and Extended): new style, win/loss colors that work in dark mode. Fixed two known bugs: list overlapping the footer, and ending up below the match in landscape (done)
    e5. Languages: Norwegian and English via js/i18n.js, choice in the menu, stored separately (done)
 f. PWA: installable on home screen, works offline. Also solves cache versioning of CSS/JS files via the service worker, so phones get new files after a change. (done)
-g. Deploy (free, European if possible; currently GitHub Pages, domain likely registered at Domeneshop)
-h. Analytics with Lodd (lodd.dev, cookieless)
+g. Deploy: GitHub Pages, no change (done)
+h. Analytics with Lodd (lodd.dev, cookieless) (done)
+
+## Lodd
+- Site padelscore.app. Script tag in <head> of index.html and game.html (https://lodd.dev/tracking/v1.js). data-site-id and data-tracking-secret are public by nature and may be in the HTML. No API keys in the repo; the Lodd MCP key lives in ~/.config/lodd/credentials.json.
+- Page views are tracked automatically.
+- Custom event: tournament_started in startGame() (js/script.js), properties { type: "single"|"double", courts: 1|2 }. Never send player names or other personal data.
+- Always guard calls with window.ca && typeof window.ca.track === 'function', so the app works when the script is blocked or offline.
+- sw.js ignores cross-origin requests, so Lodd is never cached or intercepted. Do not add Lodd to ASSETS.
+- Lodd ignores user agents containing "headless"; set a normal user agent when testing in headless Chrome.
 
 ## Later
 - Tap a match in the extended leaderboard to jump to it and correct the result.

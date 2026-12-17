@@ -256,6 +256,10 @@ function startGame() {
         // Chosen bench only in "Choose" mode; none chosen means all at random
         const startBench = isChoosingBench() ? benchNames.slice() : [];
         saveState(createState(setup, players, startBench));
+        // Analytics (Lodd): skipped when the script is blocked or offline. No player names.
+        if (window.ca && typeof window.ca.track === 'function') {
+            window.ca.track('tournament_started', { type: setup.type, courts: Number(setup.courts) });
+        }
         window.location.href = "game.html";
     }
 
