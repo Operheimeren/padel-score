@@ -16,6 +16,9 @@ const TEXTS = {
 
         // Shared
         'footer.rights': 'All rights reserved.',
+        'about.title': 'Free padel americano score app',
+        'about.link': 'How padel americano works',
+        'about.text': 'PadelScore keeps the score and leaderboard for padel americano, singles or doubles on one or two courts. Add the players and choose points, and the app makes a fair match schedule where everyone plays and sits out equally. Free, no sign-up, and works offline at the court.',
 
         // Start page
         'start.heading': 'Select game setup for your padel match',
@@ -102,6 +105,9 @@ const TEXTS = {
 
         // Shared
         'footer.rights': 'Alle rettigheter forbeholdt.',
+        'about.title': 'Gratis poengtavle for padel americano',
+        'about.link': 'Slik fungerer padel americano',
+        'about.text': 'PadelScore holder styr på poeng og tabell i padel americano, single eller double på én eller to baner. Legg inn spillerne og velg poeng, så lager appen et rettferdig kampoppsett der alle spiller og sitter over like mye. Gratis, uten innlogging, og virker uten nett på banen.',
 
         // Start page
         'start.heading': 'Velg oppsett for padelkampen',
@@ -184,7 +190,25 @@ function detectLanguage() {
     return /^(nb|nn|no)\b/i.test(preferred) ? 'nb' : 'en';
 }
 
+// Start and guide pages have a fixed language, set with data-page-lang on <html>:
+// the URL decides the language there. Other pages (game.html) use the saved choice.
+const PAGE_LANGUAGE = LANGUAGES.includes(document.documentElement.dataset.pageLang)
+    ? document.documentElement.dataset.pageLang
+    : null;
+
+function alternatePath(lang) {
+    // Path of this page in another language, from its <link rel="alternate" hreflang>
+    const link = document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
+    return link ? new URL(link.href).pathname : null;
+}
+
+function startPageUrl() {
+    // Start page in the current language, relative to a page in the site root
+    return currentLanguage() === 'nb' ? 'no/' : './';
+}
+
 function currentLanguage() {
+    if (PAGE_LANGUAGE) return PAGE_LANGUAGE;
     const saved = loadSettings().language;
     return LANGUAGES.includes(saved) ? saved : detectLanguage();
 }
@@ -209,6 +233,13 @@ function applyTranslations(root = document) {
 
 function setLanguage(lang) {
     saveSetting('language', lang);
+    if (PAGE_LANGUAGE && lang !== PAGE_LANGUAGE) {
+        // Fixed-language page: go to the same page in the chosen language
+        const path = alternatePath(lang);
+        if (path) window.location.href = path;
+        else console.error('No page in language:', lang);
+        return;
+    }
     document.documentElement.lang = lang;
     applyTranslations();
     // Pages redraw their generated text when this fires
@@ -223,7 +254,9 @@ function setupLanguageMenu() {
     });
 }
 
-// Runs in <head>, so the page has the right lang from the start
+// Runs in <head>: remember the language of a fixed-language page, so game.html follows it.
+// (The redirect from / to /no/ is an inline script at the top of index.html.)
+if (PAGE_LANGUAGE) saveSetting('language', PAGE_LANGUAGE);
 document.documentElement.lang = currentLanguage();
 
 document.addEventListener('DOMContentLoaded', () => {

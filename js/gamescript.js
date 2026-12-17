@@ -3,13 +3,13 @@
 const state = loadState();
 if (!state) {
     // No tournament stored: go back to the setup page
-    window.location.replace("index.html");
+    window.location.replace(startPageUrl());
     throw new Error("No tournament state found");
 }
 if (!isValidState(state)) {
     // Broken or unknown stored data: offer to start over instead of crashing
     if (confirm(t('game.confirmInvalid'))) clearState();
-    window.location.replace("index.html");
+    window.location.replace(startPageUrl());
     throw new Error("Invalid tournament state");
 }
 // Generator internals from the old random generators are no longer used
@@ -17,6 +17,9 @@ delete state.gen;
 const players = state.players.slice();
 const gameSummary = setupToGameSummary(state.setup);
 let hasError = false; // Global error state variable
+
+// Logo link goes to the start page in the current language
+document.querySelector('.app-header .brand').href = startPageUrl();
 
 
 window.addEventListener('load', function() {
@@ -172,7 +175,7 @@ function scoresAreValid(scores) {
 function previousMatch() {
     // Go one match back; from the first match, go to the start page
     if (state.current === 0) {
-        window.location.href = "index.html";
+        window.location.href = startPageUrl();
         return;
     }
     state.current--;
@@ -219,7 +222,7 @@ function setupBackNavigation() {
         }
         for (let i = 0; i < -steps; i++) {
             if (state.current === 0) {
-                window.location.href = "index.html";
+                window.location.href = startPageUrl();
                 return;
             }
             previousMatch();

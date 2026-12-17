@@ -4,6 +4,8 @@ Simple padel score web app, mainly americano format. Plain HTML, JavaScript and 
 
 ## Files
 - index.html + js/script.js: setup page (points, single/double, courts, players)
+- no/index.html: Norwegian setup page (<base href="../">)
+- americano/index.html, no/americano/index.html + css/guide.css: guide with FAQ
 - game.html + js/gamescript.js: match schedule, score entry, leaderboard logic
 - js/leaderboard.js: renders leaderboard
 - css/styles.css, css/stylesGame.css
@@ -14,7 +16,8 @@ Simple padel score web app, mainly americano format. Plain HTML, JavaScript and 
 - Tournament continues indefinitely.
 - Starting on the bench: when more players than places, the start page offers Random (default) or Choose. Chosen players sit out the first match only; the rest of the bench is filled at random, then the normal fair rotation takes over. The choice resets when it no longer fits the players or setup, and is not remembered for the next tournament.
 - Both single (1v1) and double (2v2) must keep working.
-- Languages: Norwegian and English. All user-visible text goes through js/i18n.js (data-i18n in HTML, t() in JS); every new text must be added in both languages.
+- Languages: Norwegian and English. All user-visible text goes through js/i18n.js (data-i18n in HTML, t() in JS); every new text must be added in both languages. Exception: the guide pages (americano/, no/americano/) have their text directly in the HTML, since each page has one language.
+- Language URLs: English at / and /americano/, Norwegian at /no/ and /no/americano/, linked with canonical and hreflang. On these pages the URL decides the language (data-page-lang) and the visit saves it; game.html follows the saved choice. / redirects to /no/ only when Norwegian is saved (inline script at the top of index.html). no/index.html is a copy of index.html with Norwegian text: change markup in both; tests/pages.test.js checks they match.
 
 ## Plan
 a. Small bug fixes (done)
@@ -30,6 +33,7 @@ e. UI improvements, mobile first (done)
 f. PWA: installable on home screen, works offline. Also solves cache versioning of CSS/JS files via the service worker, so phones get new files after a change. (done)
 g. Deploy: GitHub Pages, no change (done)
 h. Analytics with Lodd (lodd.dev, cookieless) (done)
+i. SEO and AI visibility: language URLs with hreflang, guide pages with FAQ, metadata and Open Graph, robots.txt, sitemap.xml, llms.txt (done)
 
 ## Lodd
 - Site padelscore.app. Script tag in <head> of index.html and game.html (https://lodd.dev/tracking/v1.js). data-site-id and data-tracking-secret are public by nature and may be in the HTML. No API keys in the repo; the Lodd MCP key lives in ~/.config/lodd/credentials.json.

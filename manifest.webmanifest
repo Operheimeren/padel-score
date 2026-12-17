@@ -1,6 +1,6 @@
 {
-    "name": "Padelscore",
-    "short_name": "Padelscore",
+    "name": "PadelScore",
+    "short_name": "PadelScore",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",

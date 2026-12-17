@@ -122,3 +122,30 @@
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
     background: linear-gradient(to bottom, transparent, var(--bg) 30%);
 }
+
+/* Short text about the app, below the setup; kept quiet so it does not get in the way */
+.about {
+    margin-top: 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.about h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.about p {
+    margin: 0;
+}
+
+.about .about-link {
+    margin-top: 8px;
+}
+
+.about a {
+    color: var(--primary-text);
+    font-weight: 600;
+}

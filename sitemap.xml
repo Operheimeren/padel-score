@@ -1,17 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap-image/1.1">
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
     <url>
         <loc>https://padelscore.app/</loc>
-        <lastmod>2024-11-01</lastmod>
-        <changefreq>monthly</changefreq>
+        <lastmod>2026-12-17</lastmod>
         <priority>1.0</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://padelscore.app/"/>
+        <xhtml:link rel="alternate" hreflang="nb" href="https://padelscore.app/no/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://padelscore.app/"/>
     </url>
-    
     <url>
-        <loc>https://padelscore.app/game</loc>
-        <lastmod>2024-11-01</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.9</priority>
+        <loc>https://padelscore.app/no/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <priority>1.0</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://padelscore.app/"/>
+        <xhtml:link rel="alternate" hreflang="nb" href="https://padelscore.app/no/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://padelscore.app/"/>
+    </url>
+    <url>
+        <loc>https://padelscore.app/americano/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://padelscore.app/americano/"/>
+        <xhtml:link rel="alternate" hreflang="nb" href="https://padelscore.app/no/americano/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://padelscore.app/americano/"/>
+    </url>
+    <url>
+        <loc>https://padelscore.app/no/americano/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://padelscore.app/americano/"/>
+        <xhtml:link rel="alternate" hreflang="nb" href="https://padelscore.app/no/americano/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://padelscore.app/americano/"/>
     </url>
 </urlset>

@@ -1,14 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page-lang="en">
     <head>
         <meta charset="UTF-8">
+        <script>
+            // Saved choice Norwegian (also when started from the home screen): go to /no/.
+            // Runs before the Lodd script; window.stop() ends loading of this page, so the
+            // visit is counted only once. First visits and search engines have nothing saved.
+            try {
+                if (JSON.parse(localStorage.getItem('padelscore.settings') || '{}').language === 'nb') {
+                    window.stop();
+                    window.location.replace('no/');
+                }
+            } catch (e) {
+                console.error('Language redirect failed:', e);
+            }
+        </script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+        <link rel="canonical" href="https://padelscore.app/">
+        <link rel="alternate" hreflang="en" href="https://padelscore.app/">
+        <link rel="alternate" hreflang="nb" href="https://padelscore.app/no/">
+        <link rel="alternate" hreflang="x-default" href="https://padelscore.app/">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        <meta name="description" content="Track and manage your Padel games effortlessly with our free web-based app! Perfect for Americano and Mexicano formats.">
+        <meta name="description" content="Free padel americano app: fair match schedule, score entry and leaderboard for singles or doubles on one or two courts. No sign-up, works offline.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="PadelScore">
+        <meta property="og:title" content="PadelScore – free padel americano score app">
+        <meta property="og:description" content="Free padel americano app: fair match schedule, score entry and leaderboard for singles or doubles on one or two courts. No sign-up, works offline.">
+        <meta property="og:url" content="https://padelscore.app/">
+        <meta property="og:image" content="https://padelscore.app/pics/og-en.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="PadelScore – Free americano score app">
+        <meta property="og:locale" content="en_US">
+        <meta property="og:locale:alternate" content="nb_NO">
+        <meta name="twitter:card" content="summary_large_image">
         <link rel="icon" href="pics/logo_circular.png" type="image/png">
         <link rel="apple-touch-icon" href="pics/icon-180.png">
         <link rel="manifest" href="manifest.webmanifest">
-        <meta name="apple-mobile-web-app-title" content="Padelscore">
+        <meta name="apple-mobile-web-app-title" content="PadelScore">
         <meta name="color-scheme" content="light dark">
         <meta name="theme-color" content="#4477ba">
         <script src="js/settings.js"></script>
@@ -17,46 +46,39 @@
         <link rel="stylesheet" href="css/base.css">
         <link rel="stylesheet" href="css/styles.css">
         <script type="application/ld+json">
-            {
-              "@context": "https://schema.org",
-              "@type": "WebApplication",
-              "name": "Padel Score App",
-              "url": "https://padelscore.app",
-              "description": "A free web application to keep track of padel scores easily and efficiently.",
-              "applicationCategory": "GameApplication",
-              "operatingSystem": "All", 
-              "offers": {
+        {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "PadelScore",
+            "url": "https://padelscore.app/",
+            "description": "Free web app for padel americano: fair match schedule with partner rotation and sit-outs, score entry and leaderboard. Singles or doubles, one or two courts. No sign-up, works offline.",
+            "inLanguage": "en",
+            "applicationCategory": "SportsApplication",
+            "operatingSystem": "Any (web browser)",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "offers": {
                 "@type": "Offer",
-                "price": "0.00",
-                "priceCurrency": "USD",
-                "itemOffered": {
-                  "@type": "Service",
-                  "serviceType": "Score Tracking for Padel"
-                }
-              },
-              "publisher": {
-                "@type": "Organization",
-                "name": "PadelScore.app",
-                "url": "https://padelscore.app",
-                "logo": {
-                  "@type": "ImageObject",
-                  "url": "https://padelscore.app/logo.png"  // Replace with the actual logo URL
-                }
-              },
-              "potentialAction": {
-                "@type": "UseAction",
-                "target": "https://padelscore.app",
-                "name": "Track Scores"
-              }
-            }
-            </script>
-        <title>PadelScore</title>
+                "price": "0",
+                "priceCurrency": "USD"
+            },
+            "image": "https://padelscore.app/pics/og-en.png",
+            "featureList": [
+                "Fair partner rotation and sit-outs",
+                "Score entry per match",
+                "Leaderboard with total points and wins",
+                "Singles and doubles on one or two courts",
+                "Works offline, no sign-up"
+            ]
+        }
+        </script>
+        <title>PadelScore – free padel americano score app</title>
     </head>
     <body>
         <header class="app-header">
             <div class="header-inner">
                 <a href="https://padelscore.app" class="brand">
-                    <img src="pics/logo_transparent.png" alt="Padelscore Logo" class="logo">
+                    <img src="pics/logo_transparent.png" alt="PadelScore Logo" class="logo">
                     <h1 id="maintitle">PadelScore</h1>
                 </a>
                 <button type="button" id="menuButton" class="menu-button" aria-label="Menu" data-i18n-aria-label="menu.label" aria-expanded="false" aria-controls="appMenu">
@@ -159,6 +181,11 @@
                     <button id="startButton" class="btn btn-primary btn-large" onclick="startGame()" data-i18n="start.button">Start</button>
                 </div>
             </div>
+            <section class="about">
+                <h2 data-i18n="about.title">Free padel americano score app</h2>
+                <p data-i18n="about.text">PadelScore keeps the score and leaderboard for padel americano, singles or doubles on one or two courts. Add the players and choose points, and the app makes a fair match schedule where everyone plays and sits out equally. Free, no sign-up, and works offline at the court.</p>
+                <p class="about-link"><a href="americano/" data-i18n="about.link">How padel americano works</a></p>
+            </section>
         </main>
         <footer class="bottom-container">
             <p>&copy; <span class="current-year">2025</span> PadelScore.app. <span data-i18n="footer.rights">All rights reserved.</span></p>

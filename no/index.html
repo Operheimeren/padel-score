@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="nb" data-page-lang="nb">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+        <base href="../">
+        <link rel="canonical" href="https://padelscore.app/no/">
+        <link rel="alternate" hreflang="en" href="https://padelscore.app/">
+        <link rel="alternate" hreflang="nb" href="https://padelscore.app/no/">
+        <link rel="alternate" hreflang="x-default" href="https://padelscore.app/">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="description" content="Gratis app for padel americano: rettferdig kampoppsett, poengføring og tabell for single eller double på én eller to baner. Ingen innlogging, virker uten nett.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="PadelScore">
+        <meta property="og:title" content="PadelScore – gratis poengtavle for padel americano">
+        <meta property="og:description" content="Gratis app for padel americano: rettferdig kampoppsett, poengføring og tabell for single eller double på én eller to baner. Ingen innlogging, virker uten nett.">
+        <meta property="og:url" content="https://padelscore.app/no/">
+        <meta property="og:image" content="https://padelscore.app/pics/og-nb.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="PadelScore – Gratis poengtavle for americano">
+        <meta property="og:locale" content="nb_NO">
+        <meta property="og:locale:alternate" content="en_US">
+        <meta name="twitter:card" content="summary_large_image">
+        <link rel="icon" href="pics/logo_circular.png" type="image/png">
+        <link rel="apple-touch-icon" href="pics/icon-180.png">
+        <link rel="manifest" href="manifest.webmanifest">
+        <meta name="apple-mobile-web-app-title" content="PadelScore">
+        <meta name="color-scheme" content="light dark">
+        <meta name="theme-color" content="#4477ba">
+        <script src="js/settings.js"></script>
+        <script src="js/i18n.js"></script>
+        <script defer src="https://lodd.dev/tracking/v1.js" data-site-id="3cc07738-2a1e-4579-8b4b-13210bb329b3" data-tracking-secret="ffb0b864cf0279fb5b98c71aa57a5d5aeec58e2e02388291ad6d63fa59b621a3"></script>
+        <link rel="stylesheet" href="css/base.css">
+        <link rel="stylesheet" href="css/styles.css">
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "PadelScore",
+            "url": "https://padelscore.app/no/",
+            "description": "Gratis nettapp for padel americano: rettferdig kampoppsett med makkerrotasjon og hvem som sitter over, poengføring og tabell. Single eller double, én eller to baner. Ingen innlogging, virker uten nett.",
+            "inLanguage": "nb",
+            "applicationCategory": "SportsApplication",
+            "operatingSystem": "Any (web browser)",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+            },
+            "image": "https://padelscore.app/pics/og-nb.png",
+            "featureList": [
+                "Rettferdig makkerrotasjon og hvem som sitter over",
+                "Poengføring per kamp",
+                "Tabell med totale poeng og seire",
+                "Single og double på én eller to baner",
+                "Virker uten nett, ingen innlogging"
+            ]
+        }
+        </script>
+        <title>PadelScore – gratis poengtavle for padel americano</title>
+    </head>
+    <body>
+        <header class="app-header">
+            <div class="header-inner">
+                <a href="https://padelscore.app/no/" class="brand">
+                    <img src="pics/logo_transparent.png" alt="PadelScore Logo" class="logo">
+                    <h1 id="maintitle">PadelScore</h1>
+                </a>
+                <button type="button" id="menuButton" class="menu-button" aria-label="Meny" data-i18n-aria-label="menu.label" aria-expanded="false" aria-controls="appMenu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <div id="appMenu" class="menu-panel" hidden>
+                    <fieldset class="field">
+                        <legend class="field-label" data-i18n="menu.appearance">Utseende</legend>
+                        <div class="segmented">
+                            <label><input type="radio" name="theme" value="light"><span data-i18n="menu.light">Lys</span></label>
+                            <label><input type="radio" name="theme" value="dark"><span data-i18n="menu.dark">Mørk</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="field">
+                        <legend class="field-label" data-i18n="menu.language">Språk</legend>
+                        <div class="segmented">
+                            <label><input type="radio" name="language" value="nb"><span lang="nb">Norsk</span></label>
+                            <label><input type="radio" name="language" value="en"><span lang="en">English</span></label>
+                        </div>
+                    </fieldset>
+                    <details id="installHelp" class="field install-help">
+                        <summary data-i18n="menu.install">Legg til på hjemskjerm</summary>
+                        <p><strong>iPhone:</strong> <span data-i18n="menu.installIos">I Safari: trykk Del, deretter Legg til på Hjem-skjerm.</span></p>
+                        <p><strong>Android:</strong> <span data-i18n="menu.installAndroid">I Chrome: trykk menyen (⋮), deretter Legg til på startskjermen eller Installer app.</span></p>
+                    </details>
+                </div>
+            </div>
+            <h2 style="display: none;" data-i18n="start.heading">Velg oppsett for padelkampen</h2>
+        </header>
+        <main class="page">
+            <section id="resumeContainer" class="card" style="display: none;">
+                <h2 class="card-title" data-i18n="resume.title">Turnering pågår</h2>
+                <p id="resumeInfo" class="muted"></p>
+                <div class="button-row">
+                    <button type="button" id="newTournamentButton" class="btn btn-secondary" onclick="startNewTournament()" data-i18n="resume.startNew">Start ny</button>
+                    <button type="button" id="resumeButton" class="btn btn-primary" onclick="resumeTournament()" data-i18n="resume.continue">Fortsett</button>
+                </div>
+            </section>
+            <div id="setupContainer">
+                <section class="card">
+                    <h2 class="card-title" data-i18n="setup.title">Oppsett</h2>
+                    <fieldset id="type-of-game" class="field">
+                        <legend class="field-label" data-i18n="setup.gameType">Spilltype</legend>
+                        <div class="segmented">
+                            <label><input type="radio" value="americano" name="game" checked><span>Americano</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset id="number-of-points" class="field">
+                        <legend class="field-label" data-i18n="setup.points">Antall poeng</legend>
+                        <div class="segmented">
+                            <label><input type="radio" name="points" value="13"><span>13</span></label>
+                            <label><input type="radio" name="points" value="15"><span>15</span></label>
+                            <label><input type="radio" name="points" value="17"><span>17</span></label>
+                            <label><input type="radio" name="points" value="19"><span>19</span></label>
+                            <label><input type="radio" name="points" value="21" checked><span>21</span></label>
+                            <label><input type="radio" name="points" value="23"><span>23</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset id="type-of-court" class="field">
+                        <legend class="field-label" data-i18n="setup.courtType">Banetype</legend>
+                        <div class="segmented">
+                            <label><input type="radio" name="court-type" value="single"><span>Single</span></label>
+                            <label><input type="radio" name="court-type" value="double" checked><span>Double</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset id="number-of-courts" class="field">
+                        <legend class="field-label" data-i18n="setup.courts">Antall baner</legend>
+                        <div class="segmented">
+                            <label><input type="radio" name="courts" value="1" checked><span>1</span></label>
+                            <label><input type="radio" name="courts" value="2"><span>2</span></label>
+                        </div>
+                    </fieldset>
+                </section>
+                <section id="players" class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2 class="card-title" data-i18n="players.title">Spillere</h2>
+                            <p id="number-of-players" class="count"></p>
+                        </div>
+                        <button type="button" id="clearPlayersButton" class="btn btn-small btn-outline-danger" onclick="clearPlayers()" data-i18n="players.clear" style="display: none;">Tøm listen</button>
+                    </div>
+                    <form id="addPlayerForm" class="add-row">
+                        <label for="newPlayer" class="visually-hidden" data-i18n="players.addLabel">Legg til spiller:</label>
+                        <input type="text" id="newPlayer" class="text-input" placeholder="Spillernavn" data-i18n-placeholder="players.placeholder" required
+                               autocomplete="off" autocapitalize="words" enterkeyhint="enter">
+                        <button type="submit" id="addButton" class="btn btn-primary" data-i18n="players.add">Legg til</button>
+                    </form>
+                    <ul id="playerList" class="player-list"></ul>
+                    <fieldset id="startBench" class="field start-bench" style="display: none;">
+                        <legend class="field-label" data-i18n="bench.title">Starter på benken</legend>
+                        <div class="segmented">
+                            <label><input type="radio" name="bench-mode" value="random" checked><span data-i18n="bench.random">Tilfeldig</span></label>
+                            <label><input type="radio" name="bench-mode" value="choose"><span data-i18n="bench.choose">Velg selv</span></label>
+                        </div>
+                        <p id="benchHint" class="bench-hint" style="display: none;"></p>
+                    </fieldset>
+                </section>
+                <div id="errorMessage" class="alert" role="alert" style="display: none;"></div>
+                <div id="startButton-container" class="action-bar">
+                    <button id="startButton" class="btn btn-primary btn-large" onclick="startGame()" data-i18n="start.button">Start</button>
+                </div>
+            </div>
+            <section class="about">
+                <h2 data-i18n="about.title">Gratis poengtavle for padel americano</h2>
+                <p data-i18n="about.text">PadelScore holder styr på poeng og tabell i padel americano, single eller double på én eller to baner. Legg inn spillerne og velg poeng, så lager appen et rettferdig kampoppsett der alle spiller og sitter over like mye. Gratis, uten innlogging, og virker uten nett på banen.</p>
+                <p class="about-link"><a href="no/americano/" data-i18n="about.link">Slik fungerer padel americano</a></p>
+            </section>
+        </main>
+        <footer class="bottom-container">
+            <p>&copy; <span class="current-year">2025</span> PadelScore.app. <span data-i18n="footer.rights">Alle rettigheter forbeholdt.</span></p>
+        </footer>
+        <script src="js/state.js"></script>
+        <script src="js/schedule.js"></script>
+        <script src="js/script.js"></script>
+    </body>
+</html>

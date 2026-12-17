@@ -1,5 +1,34 @@
-User-agent: *
-Disallow: /private/      # Prevents all crawlers from accessing the /private/ directory
-Disallow: /temp/         # Prevents all crawlers from accessing the /temp/ directory
+# PadelScore: everything public may be crawled, by search engines and AI assistants.
+# game.html is not blocked here on purpose: it has <meta name="robots" content="noindex">,
+# which crawlers can only see if they are allowed to fetch the page.
 
-Sitemap: https://padelscore.app/sitemap.xml  # Location of your sitemap
+User-agent: *
+Allow: /
+
+# Search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# AI search and assistants
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://padelscore.app/sitemap.xml

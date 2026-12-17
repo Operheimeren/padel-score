@@ -1,0 +1,57 @@
+/* Guide pages (americano/, no/americano/): readable text on top of base.css */
+.guide {
+    line-height: 1.55;
+}
+
+.guide h1 {
+    margin: 8px 0 8px;
+    font-size: 26px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+.guide .lead {
+    margin: 0 0 16px;
+    font-size: 17px;
+    color: var(--muted);
+}
+
+.guide .cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    text-decoration: none;
+}
+
+.guide ol {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.guide li + li {
+    margin-top: 6px;
+}
+
+.guide .card p {
+    margin: 0;
+}
+
+.guide .faq h3 {
+    margin: 16px 0 4px;
+    font-size: 16px;
+}
+
+.guide .faq .card-title + h3 {
+    margin-top: 0;
+}
+
+.guide a:not(.btn) {
+    color: var(--primary-text);
+    font-weight: 600;
+}
+
+.guide .back {
+    margin: 0 0 8px;
+    text-align: center;
+}

@@ -1,0 +1,20 @@
+# PadelScore
+
+> PadelScore (https://padelscore.app) is a free web app for playing padel americano. It makes a fair match schedule with partner rotation and sit-outs, takes the score of each match and keeps the leaderboard. No sign-up or account, works offline after the first visit, and can be added to the home screen. Available in English and Norwegian.
+
+Key facts:
+
+- Format: americano. Every player gets a new partner each match and collects their own points; the most points in total wins, with match wins as tiebreak.
+- Singles (1 vs 1) or doubles (2 vs 2), on one or two courts.
+- Players: doubles 4–7 on one court and 8–13 on two courts; singles 2–3 on one court and 4–6 on two courts. When there are more players than places, players take turns sitting out fairly, and the user can choose who starts on the bench.
+- Points per match: odd numbers from 13 to 23 (default 21), so a match can never end in a draw.
+- The tournament has no fixed length: new matches are made until the players stop. Earlier results can be corrected.
+- Free, no account, no ads. Results are stored only on the user's phone.
+- Mexicano is not supported.
+
+## Pages
+
+- [PadelScore app (English)](https://padelscore.app/): set up players, points and courts, then start
+- [PadelScore app (Norwegian)](https://padelscore.app/no/): the same app in Norwegian
+- [How padel americano works](https://padelscore.app/americano/): rules, points, sitting out and FAQ
+- [Slik fungerer padel americano](https://padelscore.app/no/americano/): the guide in Norwegian
