@@ -10,6 +10,7 @@ const TEXTS = {
         'menu.light': 'Light',
         'menu.dark': 'Dark',
         'menu.language': 'Language',
+        'menu.guide': 'How americano works',
         'menu.install': 'Add to home screen',
         'menu.installIos': 'In Safari, tap Share, then Add to Home Screen.',
         'menu.installAndroid': 'In Chrome, tap the menu (⋮), then Add to Home screen or Install app.',
@@ -99,6 +100,7 @@ const TEXTS = {
         'menu.light': 'Lys',
         'menu.dark': 'Mørk',
         'menu.language': 'Språk',
+        'menu.guide': 'Slik fungerer americano',
         'menu.install': 'Legg til på hjemskjerm',
         'menu.installIos': 'I Safari: trykk Del, deretter Legg til på Hjem-skjerm.',
         'menu.installAndroid': 'I Chrome: trykk menyen (⋮), deretter Legg til på startskjermen eller Installer app.',
@@ -207,6 +209,11 @@ function startPageUrl() {
     return currentLanguage() === 'nb' ? 'no/' : './';
 }
 
+function guidePageUrl() {
+    // Americano guide in the current language, relative to a page in the site root
+    return currentLanguage() === 'nb' ? 'no/americano/' : 'americano/';
+}
+
 function currentLanguage() {
     if (PAGE_LANGUAGE) return PAGE_LANGUAGE;
     const saved = loadSettings().language;
@@ -229,6 +236,9 @@ function applyTranslations(root = document) {
     root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     root.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
     root.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel)); });
+    // Links on pages without a fixed language (game.html) follow the current language
+    root.querySelectorAll('[data-start-link]').forEach(el => { el.href = startPageUrl(); });
+    root.querySelectorAll('[data-guide-link]').forEach(el => { el.href = guidePageUrl(); });
 }
 
 function setLanguage(lang) {

@@ -306,6 +306,17 @@ body {
     color: var(--muted);
 }
 
+/* Link to the americano guide in the menu */
+.menu-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary-text);
+    text-decoration: none;
+}
+
 /* "Add to home screen" help in the menu */
 .install-help summary {
     font-size: 14px;

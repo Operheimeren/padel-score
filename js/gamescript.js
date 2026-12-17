@@ -18,9 +18,6 @@ const players = state.players.slice();
 const gameSummary = setupToGameSummary(state.setup);
 let hasError = false; // Global error state variable
 
-// Logo link goes to the start page in the current language
-document.querySelector('.app-header .brand').href = startPageUrl();
-
 
 window.addEventListener('load', function() {
     // Runs at page start: create the first match, or continue a stored tournament
