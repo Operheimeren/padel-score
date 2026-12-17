@@ -32,6 +32,9 @@ const TEXTS = {
         'players.addLabel': 'Add player:',
         'players.placeholder': 'Player name',
         'players.add': 'Add',
+        'bench.title': 'Starting on the bench',
+        'bench.random': 'Random',
+        'bench.choose': 'Choose',
         'start.button': 'Start',
 
         // Game page
@@ -77,6 +80,10 @@ const TEXTS = {
         'players.remove': 'Remove {name}',
         'players.duplicate': 'This name is already added. Please use a different name.',
         'players.confirmClear': 'Clear the player list and start blank?',
+        'bench.hintNone': 'Tap the players who sit out the first match (up to {max}).',
+        'bench.hintSome': '{n} of {max} chosen. The rest are drawn at random.',
+        'bench.hintFull': '{n} of {max} chosen.',
+        'bench.tag': 'Bench',
         'start.oneCourt': 'one court',
         'start.twoCourts': 'two courts',
         'start.playerRange': 'A {type} game with {courts}<br>needs {min} to {max} players.',
@@ -111,6 +118,9 @@ const TEXTS = {
         'players.addLabel': 'Legg til spiller:',
         'players.placeholder': 'Spillernavn',
         'players.add': 'Legg til',
+        'bench.title': 'Starter på benken',
+        'bench.random': 'Tilfeldig',
+        'bench.choose': 'Velg selv',
         'start.button': 'Start',
 
         // Game page
@@ -156,6 +166,10 @@ const TEXTS = {
         'players.remove': 'Fjern {name}',
         'players.duplicate': 'Dette navnet er allerede lagt til. Bruk et annet navn.',
         'players.confirmClear': 'Tømme spillerlisten og starte på nytt?',
+        'bench.hintNone': 'Trykk på spillerne som sitter over i første kamp (opptil {max}).',
+        'bench.hintSome': '{n} av {max} valgt. Resten trekkes tilfeldig.',
+        'bench.hintFull': '{n} av {max} valgt.',
+        'bench.tag': 'Benk',
         'start.oneCourt': 'én bane',
         'start.twoCourts': 'to baner',
         'start.playerRange': 'Et {type}-spill på {courts}<br>trenger {min} til {max} spillere.',

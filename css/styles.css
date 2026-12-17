@@ -68,6 +68,47 @@
     color: var(--danger);
 }
 
+/* Starting on the bench: chosen players sit out the first match */
+.start-bench {
+    margin-top: 16px;
+}
+
+.bench-hint {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.player-pick {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: var(--tap);
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.player-list li.on-bench {
+    background: var(--primary-soft);
+}
+
+.bench-tag {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
 #clearPlayersButton {
     flex-shrink: 0;
 }

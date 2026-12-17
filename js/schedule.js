@@ -137,10 +137,21 @@
 
     // ---- Sitting out ----
 
-    function sitOutOptions(stats, count, rng) {
-        // Possible sets of player indices to sit out, all following rules 2 and 3
+    function sitOutOptions(stats, count, rng, fixed) {
+        // Possible sets of player indices to sit out, all following rules 2 and 3.
+        // fixed: indices that must sit out (chosen start bench, first match only)
         if (count === 0) return [[]];
         const all = Array.from({ length: stats.n }, (_, i) => i);
+
+        if (fixed && fixed.length > 0) {
+            // First match: nobody has sat out yet, so rules 2 and 3 hold for any choice.
+            // The rest of the bench is filled at random among the others.
+            const others = all.filter(i => !fixed.includes(i));
+            let fill = combinations(others, count - fixed.length);
+            if (fill.length > MAX_SIT_OUT_OPTIONS) fill = shuffle(fill, rng).slice(0, MAX_SIT_OUT_OPTIONS);
+            else shuffle(fill, rng);
+            return fill.map(option => fixed.concat(option));
+        }
         const minSit = Math.min(...stats.sit);
         const least = all.filter(i => stats.sit[i] === minSit);
 
@@ -233,11 +244,11 @@
         return result;
     }
 
-    function searchCandidates(stats, setup, sitCount, rng) {
+    function searchCandidates(stats, setup, sitCount, rng, fixed) {
         // Matches for the next step that only use unused pairs, best opponents first
         const isUnused = (x, y) => stats.partner[x][y] === stats.minPartner;
         const candidates = [];
-        sitOutOptions(stats, sitCount, rng).slice(0, SEARCH_SIT_OUT_OPTIONS).forEach(sitOut => {
+        sitOutOptions(stats, sitCount, rng, fixed).slice(0, SEARCH_SIT_OUT_OPTIONS).forEach(sitOut => {
             const out = new Set(sitOut);
             const playing = [];
             for (let i = 0; i < stats.n; i++) if (!out.has(i)) playing.push(i);
@@ -275,7 +286,7 @@
         });
     }
 
-    function planRestOfRound(stats, setup, sitCount, rng) {
+    function planRestOfRound(stats, setup, sitCount, rng, fixed) {
         // Depth-first search for matches that use up the unused pairs of this round,
         // leaving only the leftover that cannot be avoided. Returns the first match, or null.
         const n = stats.n;
@@ -289,7 +300,9 @@
         const dfs = (remaining) => {
             if (remaining === target) return [];
             if (++nodes > SEARCH_NODE_BUDGET) return null;
-            for (const candidate of searchCandidates(stats, setup, sitCount, rng)) {
+            // The fixed bench only applies to the first step (the match being planned)
+            const stepFixed = remaining === unused ? fixed : null;
+            for (const candidate of searchCandidates(stats, setup, sitCount, rng, stepFixed)) {
                 const savedLastSat = stats.lastSat;
                 applyMatch(stats, candidate, 1);
                 stats.lastSat = new Set(candidate.sitOut);
@@ -307,22 +320,31 @@
 
     // ---- Public ----
 
-    function nextMatch(players, setup, history, rng) {
+    function nextMatch(players, setup, history, rng, startBench) {
         // Next match: { courts: [{ a: [names], b: [names] }], sittingOut: [names] }
+        // startBench: optional names chosen to sit out the first match; ignored after that
         rng = rng || Math.random;
         const stats = buildStats(players, setup, history);
         const sitCount = players.length - playersPerMatch(setup);
         if (sitCount < 0) throw new Error('Too few players for this setup');
 
+        let fixed = null;
+        if (history.length === 0 && startBench && startBench.length > 0) {
+            fixed = startBench.map(name => players.indexOf(name));
+            if (fixed.some(i => i < 0)) throw new Error('Start bench has unknown players');
+            if (new Set(fixed).size !== fixed.length) throw new Error('Start bench has duplicates');
+            if (fixed.length > sitCount) throw new Error('Start bench is larger than the number sitting out');
+        }
+
         // First choice: a match that lets the rest of the round work out perfectly
         let best = null;
-        const planned = planRestOfRound(stats, setup, sitCount, rng);
+        const planned = planRestOfRound(stats, setup, sitCount, rng, fixed);
         if (planned) {
             best = { arrangement: { courts: planned.courts }, out: new Set(planned.sitOut) };
         }
 
         // Otherwise (end of round, or search gave up): best match on its own
-        if (!best) sitOutOptions(stats, sitCount, rng).forEach(sitOut => {
+        if (!best) sitOutOptions(stats, sitCount, rng, fixed).forEach(sitOut => {
             const out = new Set(sitOut);
             const playing = [];
             for (let i = 0; i < stats.n; i++) if (!out.has(i)) playing.push(i);

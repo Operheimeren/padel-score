@@ -7,6 +7,8 @@ const numberOfCourts = document.getElementById("number-of-courts");
 
 
 const playerNames = [];
+// Names chosen to sit out the first match ("Choose" on the bench)
+const benchNames = [];
 
 function gameInfo() {
     const selectedTypeOfGame = typeOfGame.querySelector('input[name="game"]:checked').value;
@@ -73,16 +75,36 @@ document.getElementById("addButton").addEventListener("pointerdown", event => ev
 document.getElementById("addButton").addEventListener("mousedown", event => event.preventDefault());
 
 function updatePlayerList() {
-    // Show the players, each with a remove button
+    // Show the players, each with a remove button. When choosing the bench, names can be tapped.
+    syncBench();
+    const choosing = isChoosingBench();
     const playerList = document.getElementById("playerList");
     playerList.replaceChildren();
 
     playerNames.forEach((name, index) => {
         const listItem = document.createElement("li");
+        const onBench = choosing && benchNames.includes(name);
+        listItem.classList.toggle("on-bench", onBench);
 
         const nameText = document.createElement("span");
         nameText.className = "player-name";
         nameText.textContent = name;
+
+        let nameElement = nameText;
+        if (choosing) {
+            nameElement = document.createElement("button");
+            nameElement.type = "button";
+            nameElement.className = "player-pick";
+            nameElement.setAttribute("aria-pressed", String(onBench));
+            nameElement.appendChild(nameText);
+            if (onBench) {
+                const tag = document.createElement("span");
+                tag.className = "bench-tag";
+                tag.textContent = t('bench.tag');
+                nameElement.appendChild(tag);
+            }
+            nameElement.onclick = () => toggleBench(name);
+        }
 
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
@@ -93,7 +115,7 @@ function updatePlayerList() {
             deletePlayer(index);
         };
 
-        listItem.append(nameText, deleteButton);
+        listItem.append(nameElement, deleteButton);
         playerList.appendChild(listItem);
     });
 
@@ -111,6 +133,59 @@ function updatePlayerCount() {
     count.classList.toggle("out-of-range", n > limits.max);
 }
 
+// ---- Starting on the bench ----
+
+function benchSize() {
+    // How many must sit out the first match; 0 or less means nobody
+    return playerNames.length - Schedule.playersPerMatch(gameInfo());
+}
+
+function benchAvailable() {
+    // The bench choice is shown when someone sits out and the player count is allowed
+    return benchSize() > 0 && playerNames.length <= Schedule.playerLimits(gameInfo()).max;
+}
+
+function isChoosingBench() {
+    return benchAvailable() && document.querySelector('input[name="bench-mode"]:checked').value === 'choose';
+}
+
+function resetBench() {
+    benchNames.length = 0;
+    document.querySelector('input[name="bench-mode"][value="random"]').checked = true;
+}
+
+function syncBench() {
+    // Drop choices that no longer fit the players or the setup, then show the section and hint
+    for (let i = benchNames.length - 1; i >= 0; i--) {
+        if (!playerNames.includes(benchNames[i])) benchNames.splice(i, 1);
+    }
+    const size = benchSize();
+    if (size <= 0) resetBench();
+    else if (benchNames.length > size) benchNames.length = 0;
+
+    document.getElementById("startBench").style.display = benchAvailable() ? "block" : "none";
+    const hint = document.getElementById("benchHint");
+    if (isChoosingBench()) {
+        const n = benchNames.length;
+        const key = n === 0 ? 'bench.hintNone' : n < size ? 'bench.hintSome' : 'bench.hintFull';
+        hint.textContent = t(key, { n: n, max: size });
+        hint.style.display = "block";
+    } else {
+        hint.style.display = "none";
+    }
+}
+
+function toggleBench(name) {
+    // Tap a player to put them on or take them off the bench; full bench ignores new taps
+    const at = benchNames.indexOf(name);
+    if (at >= 0) benchNames.splice(at, 1);
+    else if (benchNames.length < benchSize()) benchNames.push(name);
+    updatePlayerList();
+}
+
+document.querySelectorAll('input[name="bench-mode"]').forEach(input =>
+    input.addEventListener("change", updatePlayerList));
+
 function deletePlayer(index) {
     // Remove the player from the array based on index
     playerNames.splice(index, 1);
@@ -123,6 +198,7 @@ function clearPlayers() {
     // Start blank: no players, default setup, and forget the last used setup
     if (!confirm(t('players.confirmClear'))) return;
     playerNames.length = 0;
+    resetBench();
     clearLastSetup();
     applySetup(DEFAULT_SETUP);
     clearError();
@@ -153,10 +229,10 @@ function loadLastPlayers() {
     }
 }
 
-// The allowed number of players depends on single/double and courts
+// The allowed number of players and the bench depend on single/double and courts
 ["court-type", "courts"].forEach(name => {
     document.querySelectorAll('input[name="' + name + '"]').forEach(input =>
-        input.addEventListener("change", updatePlayerCount));
+        input.addEventListener("change", updatePlayerList));
 });
 
 function startGame() {
@@ -177,7 +253,9 @@ function startGame() {
         // This will go if no error messages
         clearError();
         saveLastSetup(setup, players);
-        saveState(createState(setup, players));
+        // Chosen bench only in "Choose" mode; none chosen means all at random
+        const startBench = isChoosingBench() ? benchNames.slice() : [];
+        saveState(createState(setup, players, startBench));
         window.location.href = "game.html";
     }
 

@@ -57,6 +57,13 @@ function isValidState(st) {
     if (!isNameList(st.players)) return false;
     if (st.players.length < Schedule.playersPerMatch(st.setup)) return false;
     if (!Array.isArray(st.matches)) return false;
+    // startBench is optional (older tournaments have none)
+    if (st.startBench !== undefined) {
+        if (!isNameList(st.startBench)) return false;
+        if (new Set(st.startBench).size !== st.startBench.length) return false;
+        if (!st.startBench.every(p => st.players.includes(p))) return false;
+        if (st.startBench.length > st.players.length - Schedule.playersPerMatch(st.setup)) return false;
+    }
     const matchesOk = st.matches.every(m => m && isNameList(m.sittingOut) &&
         Array.isArray(m.courts) && Array.isArray(m.scores) && m.courts.length === m.scores.length &&
         m.courts.every(c => c && isNameList(c.a) && isNameList(c.b)));
@@ -68,7 +75,8 @@ function isValidState(st) {
 function createNextMatch() {
     // Next match from the fixed rotation, based on all stored matches
     const history = state.matches;
-    const planned = Schedule.nextMatch(state.players, state.setup, history);
+    // The chosen start bench only affects the first match
+    const planned = Schedule.nextMatch(state.players, state.setup, history, undefined, state.startBench);
     return {
         courts: planned.courts,
         sittingOut: planned.sittingOut,

@@ -12,6 +12,7 @@ Simple padel score web app, mainly americano format. Plain HTML, JavaScript and 
 - Points: odd values only (13 to 23), so no draws. Scores must sum to selected points, 0 allowed.
 - Leaderboard default sort: total score, wins as tiebreak. Avg. and Score columns are clickable to sort.
 - Tournament continues indefinitely.
+- Starting on the bench: when more players than places, the start page offers Random (default) or Choose. Chosen players sit out the first match only; the rest of the bench is filled at random, then the normal fair rotation takes over. The choice resets when it no longer fits the players or setup, and is not remembered for the next tournament.
 - Both single (1v1) and double (2v2) must keep working.
 - Languages: Norwegian and English. All user-visible text goes through js/i18n.js (data-i18n in HTML, t() in JS); every new text must be added in both languages.
 
@@ -26,7 +27,7 @@ e. UI improvements, mobile first (done)
    e3. Match page: courts as cards with large score fields and numeric keypad, header with round and match, clear who sits out, Back and Next fixed at bottom, Info and Leaderboard as panels, score field selected on tap (done)
    e4. Leaderboard (Simple and Extended): new style, win/loss colors that work in dark mode. Fixed two known bugs: list overlapping the footer, and ending up below the match in landscape (done)
    e5. Languages: Norwegian and English via js/i18n.js, choice in the menu, stored separately (done)
-f. PWA: installable on home screen, works offline. Also solves cache versioning of CSS/JS files via the service worker, so phones get new files after a change.
+f. PWA: installable on home screen, works offline. Also solves cache versioning of CSS/JS files via the service worker, so phones get new files after a change. (done)
 g. Deploy (free, European if possible; currently GitHub Pages, domain likely registered at Domeneshop)
 h. Analytics with Lodd (lodd.dev, cookieless)
 

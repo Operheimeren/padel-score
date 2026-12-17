@@ -22,12 +22,14 @@ function clearState() {
     localStorage.removeItem(STATE_KEY);
 }
 
-function createState(setup, players) {
+function createState(setup, players, startBench) {
     // setup: { format, points, type, courts }
+    // startBench: names chosen to sit out the first match (empty: all at random)
     return {
         version: 1,
         setup: setup,
         players: players,
+        startBench: startBench || [],
         matches: [],
         current: 0,
         sortKey: 'score'

@@ -144,6 +144,14 @@
                         <button type="submit" id="addButton" class="btn btn-primary" data-i18n="players.add">Add</button>
                     </form>
                     <ul id="playerList" class="player-list"></ul>
+                    <fieldset id="startBench" class="field start-bench" style="display: none;">
+                        <legend class="field-label" data-i18n="bench.title">Starting on the bench</legend>
+                        <div class="segmented">
+                            <label><input type="radio" name="bench-mode" value="random" checked><span data-i18n="bench.random">Random</span></label>
+                            <label><input type="radio" name="bench-mode" value="choose"><span data-i18n="bench.choose">Choose</span></label>
+                        </div>
+                        <p id="benchHint" class="bench-hint" style="display: none;"></p>
+                    </fieldset>
                 </section>
                 <div id="errorMessage" class="alert" role="alert" style="display: none;"></div>
                 <div id="startButton-container" class="action-bar">
